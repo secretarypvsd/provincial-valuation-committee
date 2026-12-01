@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบตรวจสอบกรรมการผู้ทรงคุณวุฒิฯ · กองมาตรฐานการประเมินราคาทรัพย์สิน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B2A4A; --navy2:#0F3559; --navy3:#1F456F; --gold:#C9A227; --gold2:#E3C25A;
+  --paper:#F4F1E8; --card:#FFFFFF; --line:#DAD3BF; --line2:#E5DFCC; --ink:#14233A; --ink2:#3B4B62; --mute:#5B6B84;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Sarabun','Noto Sans Thai','Leelawadee UI',sans-serif;font-size:16px;line-height:1.5}
+button,input,select{font-family:inherit}
+a{color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,path.pv:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+h2{margin:0;font-size:23px;font-weight:800;color:var(--navy);line-height:1.3}
+.sub{font-size:14px;color:var(--mute)}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.bar{height:14px;border-radius:7px;background:#ECE7D6;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:7px}
+.row2{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
+
+/* header */
+header{background:var(--navy);color:#FAF6EA}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-top:18px;padding-bottom:18px;border-bottom:1px solid var(--navy3)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand small{display:block;font-size:13px;font-weight:600;color:var(--gold2)}
+.brand b{font-size:17px;font-weight:600}
+.status{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px;color:#D9E2EE}
+.dot{width:10px;height:10px;border-radius:50%;background:#7F9BDB;display:inline-block;margin-right:6px}
+.dot.ok{background:#6FCF97}.dot.err{background:#F2994A}
+.btn-ghost{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid #6F8FB8;background:transparent;color:#FAF6EA;font-size:14px;font-weight:600;cursor:pointer}
+.hero{display:flex;flex-wrap:wrap;gap:36px;align-items:stretch;padding-top:44px;padding-bottom:96px}
+.hero-l{flex:1 1 440px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.hero h1{margin:0;font-size:38px;line-height:1.28;font-weight:800}
+.hero p{margin:0;font-size:18px;color:#D9E2EE;max-width:560px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.cta a{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none}
+.cta a.p{background:var(--gold);color:var(--navy)}
+.cta a.s{border:1px solid #6F8FB8;color:#FAF6EA;font-weight:600}
+.count{flex:1 1 380px;min-width:0;background:var(--navy2);border:1px solid #2B5584;border-radius:20px;padding:28px 30px;display:flex;flex-direction:column;gap:10px}
+.count .lab{font-size:14px;font-weight:600;color:var(--gold2)}
+.count .big{font-size:104px;line-height:1;font-weight:800;color:var(--gold2)}
+.count .unit{font-size:26px;font-weight:600}
+.prog{height:12px;border-radius:999px;background:var(--navy3);overflow:hidden}
+.prog>i{display:block;height:100%;border-radius:999px;background:var(--gold2)}
+
+/* kpi */
+.kpis{margin-top:-60px;display:flex;flex-wrap:wrap;gap:14px;position:relative}
+.kpi{flex:1 1 200px;min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 6px 18px rgba(11,42,74,.10)}
+.kpi .tick{width:36px;height:4px;border-radius:2px;margin-bottom:8px}
+.kpi .l{font-size:14px;font-weight:600;color:#4A5A70}
+.kpi .v{font-size:44px;line-height:1.1;font-weight:800}
+.kpi .s{font-size:13px;color:var(--mute)}
+
+main{display:flex;flex-direction:column;gap:28px;padding-bottom:56px}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.ins .card{border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.ins .t{font-size:19px;line-height:1.4;font-weight:700;color:var(--navy)}
+.ins .b{font-size:15px;color:var(--ink2)}
+
+/* map */
+.mapgrid{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.mapfig{flex:1 1 320px;max-width:420px;margin:0;background:#EEF3F8;border-radius:16px;padding:16px}
+.mapfig svg{display:block;width:100%;height:auto}
+path.pv{cursor:pointer;stroke:#fff;stroke-width:.7;stroke-linejoin:round;transition:opacity .15s}
+path.pv:hover{opacity:.72}
+.side{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.side .h{font-size:13px;font-weight:700;color:var(--mute)}
+.leg{display:flex;align-items:center;gap:10px;font-size:15px}
+.leg span.sw{width:18px;height:18px;border-radius:5px;flex:none}
+.leg strong{margin-left:auto;font-size:18px;color:var(--navy)}
+select{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #B9B196;background:#FBFAF5;color:var(--ink);font-size:16px}
+.reg{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line2);font-size:14px}
+.reg b{color:var(--navy)}
+aside.panel{flex:1 1 320px;min-width:0;background:var(--navy);color:#FAF6EA;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.panel .pn{font-size:30px;font-weight:800;line-height:1.2}
+.person{background:var(--navy2);border:1px solid #2B5584;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.person .n{font-size:16px;font-weight:700}
+.person .m{font-size:13px;color:#BFD0E4}
+
+/* charts */
+.tl{overflow-x:auto;padding-top:8px}
+.tl-bars{min-width:620px;display:flex;align-items:flex-end;gap:5px;height:262px;border-bottom:2px solid var(--navy);padding-top:12px}
+.tl-col{flex:1 1 0;min-width:0;height:250px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.tl-col span{font-size:13px;font-weight:700}
+.tl-col i{display:block;width:100%;border-radius:5px 5px 0 0}
+.tl-labs{min-width:620px;display:flex;gap:5px;height:34px;padding-top:4px}
+.tl-labs span{flex:1 1 0;min-width:0;font-size:11px;line-height:1.2;color:#4A5A70;white-space:nowrap;text-align:center;overflow:visible}
+.meter{display:flex;flex-direction:column;gap:4px}
+.meter .hd{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.note{padding:14px;border-radius:12px;background:#FFF4D6;color:#5A4300;font-size:14px}
+.ann{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.ann .d{flex:0 0 118px;font-size:15px;font-weight:700;color:var(--navy)}
+.ann .chip{flex:0 0 118px;text-align:center}
+.ann .bar{flex:1 1 120px;min-width:80px;height:12px}
+.ann .n{flex:0 0 64px;font-size:14px;text-align:right}
+.annrow{display:flex;flex-direction:column;gap:4px;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+.annrow:last-child{border-bottom:0;padding-bottom:0}
+.docline{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;color:var(--mute);padding-left:130px}
+a.doc{color:#17436F;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.nodoc{color:#8A1F11}
+@media (max-width:640px){.docline{padding-left:0}}
+
+/* table */
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.search{display:flex;align-items:center;gap:8px;flex:1 1 260px;max-width:420px;border:1px solid #B9B196;border-radius:10px;padding:0 12px;background:#FBFAF5}
+.search input{flex:1;min-width:0;border:0;background:transparent;padding:11px 0;font-size:16px;color:var(--ink);outline:none}
+.yr{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink2)}
+.flt{display:flex;flex-wrap:wrap;gap:8px}
+.flt button{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #B9B196;background:#fff;color:var(--navy);font-size:14px;font-weight:600;cursor:pointer}
+.flt button[aria-pressed="true"]{background:var(--navy);color:#FAF6EA;border-color:var(--navy)}
+.act{display:flex;flex-wrap:wrap;gap:8px}
+.act button{min-height:42px;padding:9px 16px;border-radius:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-size:14px;font-weight:700;cursor:pointer}
+.act button.pri{background:var(--navy);color:#FAF6EA}
+.tbl{overflow-x:auto;border:1px solid var(--line2);border-radius:12px}
+table{width:100%;min-width:980px;border-collapse:collapse;font-size:15px}
+th{background:var(--navy);color:#FAF6EA;font-size:14px;font-weight:700;text-align:left;padding:12px 14px}
+td{padding:11px 14px;border-top:1px solid #EEE9D8;vertical-align:middle}
+td.nm{font-weight:600;color:var(--navy)}
+td.num,th.num{text-align:right}
+.more{align-self:center;min-height:44px;padding:10px 22px;border-radius:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;font-size:15px;cursor:pointer}
+footer{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;font-size:13px;color:var(--mute);padding-top:4px}
+.msg{padding:16px 18px;border-radius:12px;font-size:15px}
+.msg.err{background:#FDE7DA;color:#6E2A00;border:1px solid #F0B48F}
+.msg.info{background:#E7EEF7;color:#17436F;border:1px solid #B9CDE4}
+[hidden]{display:none!important}
+@media (max-width:640px){
+  .hero h1{font-size:29px}.count .big{font-size:80px}.wrap{padding:0 16px}.card{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  header .status button,.cta,.tools,.act,.more,#map .side select{display:none!important}
+  body{background:#fff}.kpis{margin-top:12px}.card,.kpi{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <svg width="46" height="46" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="none" stroke="#C9A227" stroke-width="2"/><path d="M14 30V19M19 30V19M25 30V19M30 30V19M11 31h22M11 19l11-7 11 7z" stroke="#C9A227" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <div><small>กรมธนารักษ์</small><b>กองมาตรฐานการประเมินราคาทรัพย์สิน</b></div>
+    </div>
+    <div class="status" aria-live="polite">
+      <span><span class="dot" id="dot"></span><span id="statusText">กำลังโหลดข้อมูลจาก Google Sheets</span></span>
+      <button type="button" class="btn-ghost" id="reload">โหลดข้อมูลใหม่</button>
+    </div>
+  </div>
+  <div class="wrap hero">
+    <div class="hero-l">
+      <h1>ระบบตรวจสอบกรรมการผู้ทรงคุณวุฒิ<br>ในคณะกรรมการประเมินราคาทรัพย์สิน<br>เพื่อประโยชน์แห่งรัฐประจำจังหวัด</h1>
+      <p>ดูสถานะผู้ทรงคุณวุฒิ 77 จังหวัดในหน้าเดียว ว่าใครครบวาระ จังหวัดไหนขาดกรรมการ และสาขาใดยังเป็นช่องว่าง</p>
+      <div class="cta"><a class="p" href="#map">ดูแผนที่รายจังหวัด</a><a class="s" href="#list">รายชื่อทั้งหมด</a></div>
+    </div>
+    <div class="count" id="count">
+      <div class="lab">นับถอยหลังสู่การครบวาระครั้งใหญ่</div>
+      <div><span class="big" id="cDays">–</span> <span class="unit">วัน</span></div>
+      <div style="font-size:18px" id="cText">กำลังคำนวณจากข้อมูล</div>
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:#BFD0E4;margin-bottom:6px"><span id="cStart"></span><span id="cPct"></span></div>
+        <div class="prog"><i id="cBar" style="width:0"></i></div>
+      </div>
+      <div style="margin-top:8px;font-size:14px;color:#BFD0E4">ควรเริ่มวางแผนต่อวาระหรือสรรหาล่วงหน้า เพื่อไม่ให้หลายจังหวัดว่างกรรมการพร้อมกัน</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis" id="kpis" aria-label="ตัวเลขสำคัญ"></section>
+  <div id="loadMsg" class="msg info">กำลังโหลดข้อมูลจาก Google Sheets</div>
+
+  <section aria-labelledby="ins-h" style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px"><h2 id="ins-h">ประเด็นที่ต้องดำเนินการ</h2><span class="sub">สรุปอัตโนมัติจากข้อมูลล่าสุดใน Google Sheets</span></div>
+    <div class="ins" id="ins"></div>
+  </section>
+
+  <section id="map" aria-labelledby="map-h" class="row2" style="align-items:flex-start">
+    <div class="card" style="flex:2 1 640px;min-width:0;display:flex;flex-direction:column;gap:18px">
+      <div>
+        <h2 id="map-h">สถานะรายจังหวัด</h2>
+        <div class="sub" id="mapSub">กดจังหวัดบนแผนที่หรือเลือกจากรายการเพื่อดูรายชื่อ</div>
+      </div>
+      <div class="mapgrid">
+        <figure class="mapfig">
+          <svg id="mapSvg" viewBox="-6 -6 372 682" role="img" aria-label="แผนที่ประเทศไทย แสดงสถานะกรรมการผู้ทรงคุณวุฒิรายจังหวัด"></svg>
+        </figure>
+        <div class="side">
+          <div style="display:flex;flex-direction:column;gap:8px"><div class="h">สถานะ (จำนวนจังหวัด)</div><div id="legend" style="display:flex;flex-direction:column;gap:8px"></div></div>
+          <label style="display:flex;flex-direction:column;gap:6px" class="h">เลือกจังหวัด<select id="provSel"></select></label>
+          <div><div class="h" style="padding-bottom:6px">รายภาค</div><div id="regions"></div></div>
+          <div style="font-size:12px;color:var(--mute)">ขอบเขตจังหวัด: OpenGISData-Thailand (CC BY 4.0) ปรับให้เรียบง่ายเพื่อแสดงผล</div>
+        </div>
+      </div>
+    </div>
+    <aside class="panel" aria-live="polite">
+      <div style="font-size:13px;font-weight:700;color:var(--gold2)">จังหวัดที่เลือก</div>
+      <div class="pn" id="pName">–</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="chip" id="pChip"></span><span style="font-size:14px;color:#D9E2EE" id="pMeta"></span></div>
+      <div id="pPeople" style="display:flex;flex-direction:column;gap:10px;margin-top:6px"></div>
+    </aside>
+  </section>
+
+  <section class="row2">
+    <div class="card" style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:6px">
+      <h2>ไทม์ไลน์ครบวาระ 24 เดือนข้างหน้า</h2>
+      <div class="sub">จำนวนผู้ทรงคุณวุฒิที่ครบวาระในแต่ละเดือน (เฉพาะผู้ปฏิบัติหน้าที่)</div>
+      <div class="tl"><div class="tl-bars" id="tlBars"></div><div class="tl-labs" id="tlLabs"></div></div>
+      <div style="font-size:14px;color:var(--ink2);margin-top:4px" id="tlNote"></div>
+    </div>
+    <div class="card" style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:14px">
+      <div><h2>สัดส่วนตามสาขา</h2><div class="sub">ผู้ปฏิบัติหน้าที่ แยกตามสาขาเชี่ยวชาญ</div></div>
+      <div id="specs" style="display:flex;flex-direction:column;gap:14px"></div>
+      <div class="note" id="specNote"></div>
+    </div>
+  </section>
+
+  <section class="row2">
+    <div class="card" style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:14px">
+      <div><h2>ความหลากหลายสาขาในแต่ละจังหวัด</h2><div class="sub">นับจำนวนสาขาที่ต่างกันของผู้ปฏิบัติหน้าที่ในจังหวัดเดียวกัน</div></div>
+      <div id="divs" style="display:flex;flex-direction:column;gap:14px"></div>
+      <div style="font-size:14px;color:var(--ink2)" id="divNote"></div>
+    </div>
+    <div class="card" style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:14px">
+      <div><h2 id="annH">ประกาศแต่งตั้ง</h2><div class="sub">จำนวนผู้ที่ยังปฏิบัติหน้าที่ตามแต่ละประกาศ พร้อมไฟล์ประกาศ</div></div>
+      <div id="anns" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+  </section>
+
+  <section id="list" aria-labelledby="list-h" class="card" style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px">
+      <div><h2 id="list-h">รายชื่อผู้ทรงคุณวุฒิ</h2><div class="sub" id="tblNote" aria-live="polite"></div></div>
+      <div class="act"><button type="button" id="csvBtn">ดาวน์โหลด CSV</button><button type="button" class="pri" id="printBtn">พิมพ์รายงาน</button></div>
+    </div>
+    <div class="tools">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="#4A5A70" stroke-width="2"/><path d="M14 14l4 4" stroke="#4A5A70" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="search" id="q" placeholder="ค้นหาชื่อหรือจังหวัด" aria-label="ค้นหาชื่อหรือจังหวัด">
+      </label>
+      <label class="yr">ปีที่แต่งตั้ง <select id="yr"></select></label>
+      <div class="flt" id="flt" role="group" aria-label="กรองตามสถานะ"></div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th scope="col">ชื่อ-สกุล</th><th scope="col">จังหวัด</th><th scope="col">สาขาเชี่ยวชาญ</th><th scope="col">วันแต่งตั้ง</th><th scope="col">วันครบวาระ</th><th scope="col" class="num">คงเหลือ (วัน)</th><th scope="col">สถานะ</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="noRows" class="sub" hidden>ไม่พบรายการที่ตรงกับเงื่อนไข ลองล้างคำค้นหาหรือเลือก “ทุกปี”</div>
+    <button type="button" class="more" id="more" hidden>แสดงเพิ่ม</button>
+  </section>
+
+  <footer>
+    <span id="footSrc">แหล่งข้อมูล: Google Sheets แผ่น “กรรมการ”</span>
+    <span>หน้านี้เปิดเผยชื่อบุคคล ควรใช้ตามแนวปฏิบัติ PDPA ของกรม</span>
+  </footer>
+</main>
+
+<script>
+/* ===== ตั้งค่า ===== */
+const CONFIG = {
+  SHEET_ID: '1MZlNsM_riRrFGNO5xqcn6GOq_k_Li7AYPhrq2ncewEU',
+  SHEET_NAME: 'กรรมการ',
+  PER_PROV: 3,          // จำนวนกรรมการต่อจังหวัด (ใช้ตามข้อมูลปัจจุบัน)
+  WARN: [90, 180, 365], // ระดับเตือน (วัน)
+  PAGE: 25              // จำนวนแถวที่แสดงต่อครั้ง
+};
+/* ไฟล์ประกาศแต่งตั้ง: date = วันที่ประกาศ (ปี ค.ศ.-เดือน-วัน), n = จำนวนรายตามประกาศ */
+const DOCS = [
+  { date: '2021-06-11', n: 204, url: 'https://drive.google.com/file/d/1KDrP_nb5hIsUcSjAYc3wrn4N_OQZ8ezZ/view?usp=sharing' },
+  { date: '2022-02-21', n: 12,  url: 'https://drive.google.com/file/d/1v13KeDR_19lJoGY89g2zxAF8YKgo6vv0/view?usp=sharing' },
+  { date: '2023-10-09', n: 17,  url: 'https://drive.google.com/file/d/1In4uREyd_4YWU1dktGT3_P9GOAtvE1HD/view?usp=sharing' },
+  { date: '2024-09-27', n: 207, url: 'https://drive.google.com/file/d/1Kiqxx3OWguogP5o4DYd3189N0TxsJAIp/view?usp=sharing' },
+  { date: '2026-09-16', n: 2,   url: 'https://drive.google.com/file/d/1KoJ-djRHVszlWOr1H8EAFuxUnHtNvKfK/view?usp=sharing' }
+];
+const PROVS=[["กระบี่",5],["กรุงเทพมหานคร",2],["กาญจนบุรี",4],["กาฬสินธุ์",1],["กำแพงเพชร",2],["ขอนแก่น",1],["จันทบุรี",3],["ฉะเชิงเทรา",3],["ชลบุรี",3],["ชัยนาท",2],["ชัยภูมิ",1],["เชียงราย",0],["เชียงใหม่",0],["ชุมพร",5],["ตรัง",5],["ตราด",3],["ตาก",4],["นครนายก",2],["นครปฐม",2],["นครพนม",1],["นครราชสีมา",1],["นครศรีธรรมราช",5],["นครสวรรค์",2],["นนทบุรี",2],["นราธิวาส",5],["น่าน",0],["บึงกาฬ",1],["บุรีรัมย์",1],["ปทุมธานี",2],["ประจวบคีรีขันธ์",4],["ปราจีนบุรี",3],["ปัตตานี",5],["เพชรบุรี",4],["เพชรบูรณ์",2],["พระนครศรีอยุธยา",2],["แพร่",0],["พะเยา",0],["พังงา",5],["พัทลุง",5],["พิจิตร",2],["พิษณุโลก",2],["ภูเก็ต",5],["มหาสารคาม",1],["มุกดาหาร",1],["แม่ฮ่องสอน",0],["ยะลา",5],["ยโสธร",1],["ระนอง",5],["ระยอง",3],["ราชบุรี",4],["ร้อยเอ็ด",1],["ลพบุรี",2],["เลย",1],["ลำปาง",0],["ลำพูน",0],["ศรีสะเกษ",1],["สกลนคร",1],["สงขลา",5],["สตูล",5],["สมุทรปราการ",2],["สมุทรสงคราม",2],["สมุทรสาคร",2],["สระบุรี",2],["สระแก้ว",3],["สิงห์บุรี",2],["สุพรรณบุรี",2],["สุราษฎร์ธานี",5],["สุรินทร์",1],["สุโขทัย",2],["หนองคาย",1],["หนองบัวลำภู",1],["อำนาจเจริญ",1],["อุดรธานี",1],["อุตรดิตถ์",0],["อุทัยธานี",2],["อุบลราชธานี",1],["อ่างทอง",2]];
+const MAPD={"พะเยา":"M117.3,74.7L127.3,74.9L134,63.7L139.6,61.1L139.1,51L135.6,50.2L138.6,43.1L134.8,42.5L130.2,32.9L126.2,36.8L115.3,41.7L112.1,46.6L103.5,45.8L98.8,48.8L102.4,63.2L109.1,67Z","เชียงราย":"M86,66.1L92.1,62.3L94,47.8L98.8,48.8L103.5,45.8L112.1,46.6L115.3,41.7L126.2,36.8L130.2,32.9L134.2,27L136.6,19.6L135.5,14.5L126.8,3L124.1,2.9L120,9.8L110.6,0L106.4,0.9L104,5.8L98.3,6.7L91,4.6L90.9,14.3L85.2,25.9L86.8,29.4L80,36.1L83.4,54L81.7,57.3Z","แพร่":"M89.1,123L94.6,119.2L107.7,120L118,117.7L123.1,112.9L130.5,110.2L133.4,96.8L136.5,92.3L129.9,89.3L127.3,74.9L117.3,74.7L117.6,84.1L112.3,93.1L106.1,98.4L100,108L94.5,110.8L84.5,121.4Z","น่าน":"M130.5,110.2L133.5,108.7L143.6,109.5L149.7,107.5L153,99.9L160,94L160.8,87.7L166.9,82.4L167.1,71.2L172,63.8L167.6,60.5L167.7,55.7L164.5,48.1L168.6,39.8L161.7,40.2L157.3,37.7L151.1,38.8L146.5,43.8L138.6,43.1L135.6,50.2L139.1,51L139.6,61.1L134,63.7L127.3,74.9L129.9,89.3L136.5,92.3L133.4,96.8Z","ตาก":"M72.2,206.5L73.1,197L69.2,182.6L79.6,175.8L82.6,164.7L88.7,161.6L85.3,152.6L82.5,151.3L82.2,144.2L70.4,138.9L64.4,132.2L56,135.3L54.5,120.6L47.2,119.1L49.1,140.5L47.8,144L41.7,145.4L38.9,142.7L37.5,130.3L30.4,131.9L28.4,127.6L22.9,117.7L17.7,121.2L13.1,120.9L15.3,125.7L29.2,138.9L35,145.9L36.7,151.1L45.8,157.6L48,164L44.9,167.5L49.5,172.9L53.3,181L53.8,188.6L63,182.2L65.4,186.6L59.7,196.7L54.6,195.4L50.2,198L51.2,207L49,217.2L52.9,218L60.9,230.5L67.6,238.4L71.3,228.7L74.2,210.5Z","สุโขทัย":"M105.8,168.2L107.5,165.4L116.7,160.8L111.1,148.9L113.2,135.6L109.3,132.8L111.3,128.3L107.7,120L94.6,119.2L89.1,123L86.2,135.1L89.3,141.6L85.6,147L82.2,144.2L82.5,151.3L85.3,152.6L88.7,161.6L98.9,169Z","อุทัยธานี":"M100.5,248.2L103.1,242.7L100.5,237.1L103.9,232.2L115.7,233.2L116.8,227.7L110,223.9L109.3,216.2L100.5,215.5L90.9,221.2L84.2,216L74.2,210.5L71.3,228.7L67.6,238.4L69.2,244.1L80.8,246.6L81.8,243.7L96,249.3Z","กำแพงเพชร":"M72.2,206.5L77.5,203.7L96,205.3L100.9,207.8L113.4,192.8L111.6,184.5L112.9,175.5L109.4,175.4L105.8,168.2L98.9,169L88.7,161.6L82.6,164.7L79.6,175.8L69.2,182.6L73.1,197Z","นครสวรรค์":"M131.1,243.7L139.3,235.5L140.6,227.7L146.1,225.7L148.9,221.1L146,204.5L141.1,201.1L136.4,204.7L121.8,204.7L113.4,192.8L100.9,207.8L96,205.3L77.5,203.7L72.2,206.5L74.2,210.5L84.2,216L90.9,221.2L100.5,215.5L109.3,216.2L110,223.9L116.8,227.7L123.4,230.5L124.4,236.4L127.8,241.1Z","เพชรบูรณ์":"M148.9,221.1L155.2,227.7L155.3,231.3L165.1,231.8L169.7,228.8L171.6,212.7L170.5,199.6L172.8,185.8L178.4,176.8L178.6,171.9L189.3,171.3L190.9,167L186.5,165.4L185.9,157.4L178.4,155.9L176.1,149.9L171.7,148.7L161.1,156L159.2,160.7L152.6,165.7L153.4,170L149.6,177.8L141,186.9L140.6,199.1L146,204.5Z","พิษณุโลก":"M141,186.9L149.6,177.8L153.4,170L152.6,165.7L159.2,160.7L158.5,152L161.1,145.8L152.6,135.9L154.8,130.6L155.7,122.8L150.6,124.4L144.8,131.9L138.8,137L131.4,137.5L122.8,140.7L123.2,145.6L111.1,148.9L116.7,160.8L107.5,165.4L105.8,168.2L109.4,175.4L112.9,175.5L117.5,173.7L126.5,177.7L137.8,175.4L138.5,182.7Z","พิจิตร":"M113.4,192.8L121.8,204.7L136.4,204.7L141.1,201.1L146,204.5L140.6,199.1L141,186.9L138.5,182.7L137.8,175.4L126.5,177.7L117.5,173.7L112.9,175.5L111.6,184.5Z","นครราชสีมา":"M219.2,284.8L230.4,278.2L224.9,274.7L222.1,268.9L220.9,260.7L224,251.1L230.9,249.5L235.3,244.3L236.2,240L242.7,237.8L242.1,228.3L239.6,223L234.4,217.9L230.5,214.7L222.8,213.7L218.7,215.1L214.6,210.3L203.5,218.5L200.6,225.9L194.8,228.9L184.9,228.4L173.1,231.5L173.8,243.3L176.1,252.9L169.4,258.3L164.4,259.1L166.9,270.4L175.3,274.1L182.9,272L188.4,277.4L190.9,275.4L204.9,284.8L213.7,286.2Z","บุรีรัมย์":"M219.2,284.8L230.8,285.7L241.1,283.7L247.8,278.3L254.2,276.9L253.5,264.9L255.7,257.1L262.9,249.8L262.6,237.4L260.6,231.2L253.8,232L249.1,224.8L243,216.4L241.1,210.6L237.5,217.8L234.4,217.9L239.6,223L242.1,228.3L242.7,237.8L236.2,240L235.3,244.3L230.9,249.5L224,251.1L220.9,260.7L222.1,268.9L224.9,274.7L230.4,278.2Z","สมุทรสาคร":"M115.8,317.6L130.4,314.6L130.3,314.2L130.2,314L130.2,313.9L130.2,313.8L130.2,313.7L130.2,313.6L130.2,313.5L130.2,313.4L130.2,313.3L130.2,313.2L130.2,313.1L130.2,313L130.2,312.9L130.2,312.8L130.2,312.7L130.2,312.6L130.3,312.6L130.3,312.5L130.6,312.4L130.7,312.3L130.7,312.2L130.8,312.2L130.8,312.1L130.7,312.1L130.6,311.9L130.5,311.8L130.5,311.7L129.6,311.6L129.6,311.5L129.5,311.2L129.5,311.1L129.3,310.9L129.3,310.8L129.3,310.7L129.2,310.6L129.2,310.5L129.3,310.4L129.3,310.3L129.2,310.3L129.2,310.2L129.1,310.1L129,310L129,309.9L129,309.8L129,309.7L129,309.6L129,309.5L129,309.4L129,309.3L129,309.2L129,309.1L129,309L129,308.9L128.7,308.7L128.7,308.6L128.4,308.3L128.4,308.2L127.9,308L127.9,307.9L127.8,307.9L127.5,307.8L127.5,307.7L127.5,307.6L127.5,307.5L127.5,307.4L127.5,307.3L127.3,307.2L127.2,307.2L127.2,307.1L127.3,307L127.3,306.9L127.3,306.8L127.3,306.7L127.3,306.6L127.2,306.5L127.2,306.4L127,306L126.9,305.9L126.9,305.8L126.9,305.7L126.9,305.5L126.9,305.4L126.9,305.3L126.9,305.2L127.1,305L127.1,304.8L127.1,304.6L127.1,304.5L127.1,304.2L122.3,306.4L115.1,306.6L113.6,313.8Z","สมุทรสงคราม":"M106,322L110.2,323.4L115.8,317.6L113.6,313.8L108.7,314.1Z","สุพรรณบุรี":"M122.6,283.8L124.6,276.4L123.4,270L121,266.6L122.2,255.8L121.2,248.6L110.9,251L100.5,248.2L96,249.3L81.8,243.7L80.8,246.6L80.7,252.8L84.1,256.9L91,259.9L97.1,255.4L103.6,258.5L104.4,262.3L104.5,280.4L101.8,283.9L104.4,288.9L109.1,285.9Z","นครปฐม":"M115.1,306.6L122.3,306.4L127.1,304.2L127.1,304.1L127.1,304L127.1,303.8L127,303.8L127,303.7L127,303.6L127,303.5L127.1,303.5L127.1,303.4L127,303.3L127,303.2L127,303.1L127,303L127,302.9L127,302.8L126.9,302.8L126.9,302.7L126.9,302.6L126.9,302.5L126.9,302.4L126.9,302.3L126.8,302.3L126.8,302.2L126.8,302.1L126.8,302L126.9,301.9L126.9,301.8L126.9,301.6L126.8,301.5L126.9,301.3L126.9,301.2L126.9,301.1L126.9,301L126.8,300.9L126.8,300.8L126.8,300.6L126.8,300.5L126.7,300.5L123.8,291.7L124.6,286L122.6,283.8L109.1,285.9L104.4,288.9L106.9,293.4L110.6,304.2Z","ราชบุรี":"M77.6,327.4L80.3,330L97.4,327.2L101.7,321.3L106,322L108.7,314.1L113.6,313.8L115.1,306.6L110.6,304.2L106.9,293.4L104,300.3L97.7,298.6L92.6,302.5L88.3,301.5L75.7,304Z","บึงกาฬ":"M288.7,119.7L296.5,110.2L287.5,96.5L281.9,98.4L270.9,93L262.1,90.9L254.9,94.6L257.3,97.5L258.9,102L257.9,108.6L262,111.6L266,108.3L270.8,109.6L279.1,118.3Z","กาญจนบุรี":"M75.7,304L88.3,301.5L92.6,302.5L97.7,298.6L104,300.3L106.9,293.4L104.4,288.9L101.8,283.9L104.5,280.4L104.4,262.3L103.6,258.5L97.1,255.4L91,259.9L84.1,256.9L80.7,252.8L80.8,246.6L69.2,244.1L67.6,238.4L60.9,230.5L52.9,218L49,217.2L49.8,229.7L37.9,232.5L32.5,242.2L35.3,254.1L38.6,259.6L46,267.3L50.8,277L66.9,288Z","หนองบัวลำภู":"M203.3,161.3L227.1,166.6L229.6,156.6L224.1,153.3L222.3,143.4L219.6,141.8L214.8,131.3L214.2,125.7L203.9,127.7L205.9,134.1L200.2,135.7L199.6,141.7L202.5,144.9L200.9,150L206.9,155.1Z","ลพบุรี":"M138.8,262.1L141.5,258.4L149.5,255.4L153.8,258.2L160.2,254.2L160.7,250.7L167.6,250.5L173.8,243.3L173.1,231.5L171.6,212.7L169.7,228.8L165.1,231.8L155.3,231.3L155.2,227.7L148.9,221.1L146.1,225.7L140.6,227.7L139.3,235.5L131.1,243.7L132.7,259.2L134.7,261.3Z","ชัยภูมิ":"M173.1,231.5L184.9,228.4L194.8,228.9L200.6,225.9L203.5,218.5L214.6,210.3L216.8,201.7L212.5,198L217.9,190.5L220.4,183.7L209.6,178.8L202.1,178.5L199.3,173.9L189.3,171.3L178.6,171.9L178.4,176.8L172.8,185.8L170.5,199.6L171.6,212.7Z","สิงห์บุรี":"M122.2,255.8L132.7,259.2L131.1,243.7L127.8,241.1L121.2,248.6Z","พระนครศรีอยุธยา":"M127.4,286.4L136.6,286.3L148.5,280.6L145.2,268.3L138.8,262.1L134.7,261.3L134.2,270.9L129.1,268.7L123.4,270L124.6,276.4L122.6,283.8L124.6,286Z","อำนาจเจริญ":"M310.6,221.1L315.8,216.6L326,220.4L330.2,211L334.7,197L331.2,188.9L321.8,192.6L322.5,196.3L312.8,197L308.7,205.1L306.5,214.8Z","อ่างทอง":"M123.4,270L129.1,268.7L134.2,270.9L134.7,261.3L132.7,259.2L122.2,255.8L121,266.6Z","อุบลราชธานี":"M328,273.7L334.3,282L338.9,280.1L346.3,273.7L351,272.5L355.3,265.8L354.5,255.6L358.2,248.3L352.4,241.3L354.2,232.3L357.4,228.2L360,216.6L354.2,211.9L351.2,212.5L347.1,205L350.2,200.7L334.7,197L330.2,211L326,220.4L315.8,216.6L310.6,221.1L305,222.4L306,233.5L316.5,235L318.7,237.3L318.2,248.7L323.5,251.2L326.7,260.1L324,266.7Z","ยโสธร":"M306,233.5L305,222.4L310.6,221.1L306.5,214.8L308.7,205.1L312.8,197L322.5,196.3L321.8,192.6L313.8,190.7L310.1,186L303.6,186.8L298.2,193.8L293.2,196.2L292.3,202.5L288.8,206.3L294,210.5L296.3,219.1L293.5,221.1L299.6,229.8Z","นนทบุรี":"M132.8,301.2L134.9,300.1L134.6,299.9L134.6,299.8L134.6,299.7L134.7,299.6L134.9,299.5L136.2,298.4L136.2,298.3L136.3,298.2L136.3,298.1L136.3,298L136.3,297.9L136.4,297.8L136.4,297.7L136.4,297.6L136.4,297.5L136.4,297.4L136.4,297.3L136.4,297.2L136.5,297.2L136.7,296.3L136.7,296.1L136.8,295.7L136.9,295.4L137,295.3L137,295.2L137,295.1L137,295L137,294.9L137.1,294.8L137.1,294.7L137.1,294.6L137.1,294.5L137.1,294.4L137.1,294.3L137.2,294L137.2,293.9L137.3,293.9L128,291.7L127.4,286.4L124.6,286L123.8,291.7L126.7,300.5L130.3,300.6L130.4,300.6L133,300.9Z","สุรินทร์":"M254.2,276.9L269.6,272.4L285.6,276.8L290.6,276.1L290.2,261.2L284.5,251.8L288.7,244.6L286.7,239.1L287.6,228.2L282.7,225.4L277.5,226.8L271.1,225.4L261.5,227.1L259.2,228.3L249.1,224.8L253.8,232L260.6,231.2L262.6,237.4L262.9,249.8L255.7,257.1L253.5,264.9Z","ปทุมธานี":"M142.5,295.4L144.1,295.4L144.4,295.4L146.4,295L146.6,295L152.4,294.1L152.4,293.4L152.5,281.7L154.2,279.4L148.5,280.6L136.6,286.3L127.4,286.4L128,291.7L137.3,293.9L139,294.2L139,293.7L139.6,294L139.7,294L139.7,294.1L139.7,294.3L139.8,294.4L139.8,294.5L140.4,294.6L140.4,294.7L142.6,294.8L142.6,294.9L142.5,295.1L142.5,295.2Z","กรุงเทพมหานคร":"M135.3,306.9L135,306.6L135,306.5L135,306.4L135.2,306.1L135.3,306.1L135.5,306.4L136.5,306.1L136.6,306L136.6,305.9L136.6,305.8L136.6,305.7L136.6,305.6L136.6,305.5L136.5,305.4L136.5,305.3L136.5,305.2L136.5,305.1L136.7,305L136.7,304.9L137.9,305.3L138,305.4L138.2,305.6L138.2,305.7L138.2,305.8L138.2,305.9L138.2,306L137.8,306.6L139.4,307L140,307.2L140.6,307.3L140.7,307.3L140.8,307.3L141,306.8L141,306.7L141.6,306.6L141.6,306.7L142.8,307.1L142.8,307.2L142.8,307.3L142.8,307.4L143,307.2L143,307.1L143,307L143,306.9L143.3,306.4L143.3,306.3L143.3,306.2L143.3,306.1L143.4,305.8L143.5,305.6L143.5,305.5L143.5,305.4L143.6,305.4L143.6,305.3L143.6,305.2L143.6,305.1L143.6,305L143.6,304.9L143.6,304.8L143.6,304.7L143.5,304.6L143.5,304.5L143.5,304.4L145.2,304.5L145.8,304.5L148.8,304.9L149.9,305.2L149.9,305.1L153.2,300.4L153.3,300.4L153.5,300.1L153.5,300L152.4,298.6L152.1,298.5L152.1,298.4L152.1,298.3L152.1,298.1L152.1,298L152.1,297.8L152.1,297.7L152.1,297.5L152.1,297.2L152.1,297.1L152.2,296.9L152.2,296.8L152.2,296.7L152.2,296.5L152.2,296.3L152.2,296.1L152.3,295.9L152.3,295.7L152.3,295.5L152.3,295.4L152.4,295.2L152.4,295L152.4,294.9L152.4,294.7L152.4,294.5L152.4,294.1L146.6,295L146.4,295L144.4,295.4L144.1,295.4L142.5,295.4L142.5,295.2L142.5,295.1L142.6,294.9L142.6,294.8L140.4,294.7L140.4,294.6L139.8,294.5L139.8,294.4L139.7,294.3L139.7,294.1L139.7,294L139.6,294L139,293.7L139,294.2L137.3,293.9L137.2,293.9L137.2,294L137.1,294.3L137.1,294.4L137.1,294.5L137.1,294.6L137.1,294.7L137.1,294.8L137,294.9L137,295L137,295.1L137,295.2L137,295.3L136.9,295.4L136.8,295.7L136.7,296.1L136.7,296.3L136.5,297.2L136.4,297.2L136.4,297.3L136.4,297.4L136.4,297.5L136.4,297.6L136.4,297.7L136.4,297.8L136.3,297.9L136.3,298L136.3,298.1L136.3,298.2L136.2,298.3L136.2,298.4L134.9,299.5L134.7,299.6L134.6,299.7L134.6,299.8L134.6,299.9L134.9,300.1L132.8,301.2L133,300.9L130.4,300.6L130.3,300.6L126.7,300.5L126.8,300.5L126.8,300.6L126.8,300.8L126.8,300.9L126.9,301L126.9,301.1L126.9,301.2L126.9,301.3L126.8,301.5L126.9,301.6L126.9,301.8L126.9,301.9L126.8,302L126.8,302.1L126.8,302.2L126.8,302.3L126.9,302.3L126.9,302.4L126.9,302.5L126.9,302.6L126.9,302.7L126.9,302.8L127,302.8L127,302.9L127,303L127,303.1L127,303.2L127,303.3L127.1,303.4L127.1,303.5L127,303.5L127,303.6L127,303.7L127,303.8L127.1,303.8L127.1,304L127.1,304.1L127.1,304.2L127.1,304.5L127.1,304.6L127.1,304.8L127.1,305L126.9,305.2L126.9,305.3L126.9,305.4L126.9,305.5L126.9,305.7L126.9,305.8L126.9,305.9L127,306L127.2,306.4L127.2,306.5L127.3,306.6L127.3,306.7L127.3,306.8L127.3,306.9L127.3,307L127.2,307.1L127.2,307.2L127.3,307.2L127.5,307.3L127.5,307.4L127.5,307.5L127.5,307.6L127.5,307.7L127.5,307.8L127.8,307.9L127.9,307.9L127.9,308L128.4,308.2L128.4,308.3L128.7,308.6L128.7,308.7L129,308.9L129,309L129,309.1L129,309.2L129,309.3L129,309.4L129,309.5L129,309.6L129,309.7L129,309.8L129,309.9L129,310L129.1,310.1L129.2,310.2L129.2,310.3L129.3,310.3L129.3,310.4L129.2,310.5L129.2,310.6L129.3,310.7L129.3,310.8L129.3,310.9L129.5,311.1L129.5,311.2L129.6,311.5L129.6,311.6L130.5,311.7L130.5,311.8L130.6,311.9L130.7,312.1L130.8,312.1L130.8,312.2L130.7,312.2L130.7,312.3L130.6,312.4L130.3,312.5L130.3,312.6L130.2,312.6L130.2,312.7L130.2,312.8L130.2,312.9L130.2,313L130.2,313.1L130.2,313.2L130.2,313.3L130.2,313.4L130.2,313.5L130.2,313.6L130.2,313.7L130.2,313.8L130.2,313.9L130.2,314L130.3,314.2L130.4,314.6L132.4,314.8L132.3,314.1L131.9,312.4L131.9,311.9L131.9,311.8L131.9,311.7L132,310.4L131.9,310.3L132.2,309.7L132.2,309.6L132.8,309.5L132.8,309.6L132.8,309.7L132.8,309.8L133.1,309.9L133.1,309.8L133.2,309.7L133.2,309.6L133.3,309.6L133.3,309.7L133.5,309.8L133.5,309.9L133.5,310L134.2,310.1L134.2,310L134.2,309.9L134.8,309.8L134.8,309.7L134.9,309.6L135.2,309.5L135.2,309.3L135,309.1L135,309L135,308.9L135,308.8L134.9,308.7L134.9,308.6L134.9,308.5L134.9,308.4L135,308.2L135,308.1L135,307.9L135.3,307.8L135.3,307.7L135.3,307.6L135.3,307.5L135.3,307.4L135.3,307.3L135.3,307.2L135.3,307.1L135.3,307Z","ศรีสะเกษ":"M328,273.7L324,266.7L326.7,260.1L323.5,251.2L318.2,248.7L318.7,237.3L316.5,235L306,233.5L299.6,229.8L293.5,221.1L287.6,228.2L286.7,239.1L288.7,244.6L284.5,251.8L290.2,261.2L290.6,276.1L292.9,274.6L311.6,275.7L316.5,272.5Z","สมุทรปราการ":"M132.4,314.8L139.3,313L149.6,315.2L154.5,308.2L149.9,305.2L148.8,304.9L145.8,304.5L145.2,304.5L143.5,304.4L143.5,304.5L143.5,304.6L143.6,304.7L143.6,304.8L143.6,304.9L143.6,305L143.6,305.1L143.6,305.2L143.6,305.3L143.6,305.4L143.5,305.4L143.5,305.5L143.5,305.6L143.4,305.8L143.3,306.1L143.3,306.2L143.3,306.3L143.3,306.4L143,306.9L143,307L143,307.1L143,307.2L142.8,307.4L142.8,307.3L142.8,307.2L142.8,307.1L141.6,306.7L141.6,306.6L141,306.7L141,306.8L140.8,307.3L140.7,307.3L140.6,307.3L140,307.2L139.4,307L137.8,306.6L138.2,306L138.2,305.9L138.2,305.8L138.2,305.7L138.2,305.6L138,305.4L137.9,305.3L136.7,304.9L136.7,305L136.5,305.1L136.5,305.2L136.5,305.3L136.5,305.4L136.6,305.5L136.6,305.6L136.6,305.7L136.6,305.8L136.6,305.9L136.6,306L136.5,306.1L135.5,306.4L135.3,306.1L135.2,306.1L135,306.4L135,306.5L135,306.6L135.3,306.9L135.3,307L135.3,307.1L135.3,307.2L135.3,307.3L135.3,307.4L135.3,307.5L135.3,307.6L135.3,307.7L135.3,307.8L135,307.9L135,308.1L135,308.2L134.9,308.4L134.9,308.5L134.9,308.6L134.9,308.7L135,308.8L135,308.9L135,309L135,309.1L135.2,309.3L135.2,309.5L134.9,309.6L134.8,309.7L134.8,309.8L134.2,309.9L134.2,310L134.2,310.1L133.5,310L133.5,309.9L133.5,309.8L133.3,309.7L133.3,309.6L133.2,309.6L133.2,309.7L133.1,309.8L133.1,309.9L132.8,309.8L132.8,309.7L132.8,309.6L132.8,309.5L132.2,309.6L132.2,309.7L131.9,310.3L132,310.4L131.9,311.7L131.9,311.8L131.9,311.9L131.9,312.4L132.3,314.1Z","เพชรบุรี":"M87.6,355.6L110.4,353.3L114.3,338L116.8,334.3L110.2,323.4L106,322L101.7,321.3L97.4,327.2L80.3,330L77.6,327.4L72.7,333.3L76.9,338.7L79.1,349.4Z","ประจวบคีรีขันธ์":"M90.2,427.5L90.1,419.7L97.2,401.8L103.1,393.4L106.2,382.2L113.2,373.3L110.4,353.3L87.6,355.6L87.9,367.6L93.8,386.3L96.5,391.4L93.2,398.7L85.7,406.2L81.8,417.2L75,425.5L79.6,428.5Z","อุดรธานี":"M229.6,156.6L240.6,163.8L248.5,160.2L253.8,157.8L261.5,161.1L270.8,151.8L273.2,155.4L271.5,149.6L256.5,144.3L256.3,136.2L261.6,129.5L260.5,121.2L261.8,115.5L257.1,119L252.6,117L238.6,116L236.7,125.1L229.3,129.5L223.2,121.9L212.2,112L202.6,107.3L201,122.6L203.9,127.7L214.2,125.7L214.8,131.3L219.6,141.8L222.3,143.4L224.1,153.3Z","เลย":"M190.9,167L203.3,161.3L206.9,155.1L200.9,150L202.5,144.9L199.6,141.7L200.2,135.7L205.9,134.1L203.9,127.7L201,122.6L202.6,107.3L204.9,101.6L194.9,110L190.9,108L188.4,114.7L183.3,116L180.5,120.7L169.7,126.9L162,135L154.8,130.6L152.6,135.9L161.1,145.8L158.5,152L159.2,160.7L161.1,156L171.7,148.7L176.1,149.9L178.4,155.9L185.9,157.4L186.5,165.4Z","ชลบุรี":"M155.1,315.4L155.6,319.7L151.8,323.1L153.5,327.6L150.6,333.2L149.9,340.8L152.4,345.1L149.2,351.1L156,352.3L160.2,340.3L160.1,335.4L170.5,332.9L173.6,335.7L186.8,330.2L187.8,328.6L185.6,324.4L177.2,317.1L172.1,315.8L168,311.1L162.5,310.1Z","ขอนแก่น":"M234.4,217.9L237.5,217.8L241.1,210.6L240,202.6L237.5,198.2L237.4,189.1L242.1,181L247.7,178.4L250.9,172.4L251.8,162.4L248.5,160.2L240.6,163.8L229.6,156.6L227.1,166.6L203.3,161.3L190.9,167L189.3,171.3L199.3,173.9L202.1,178.5L209.6,178.8L220.4,183.7L217.9,190.5L212.5,198L216.8,201.7L214.6,210.3L218.7,215.1L222.8,213.7L230.5,214.7Z","ระนอง":"M46.6,503.3L53.5,498.3L56.9,490.1L52.8,487.3L52.1,482.1L58.7,474.3L64.1,470.9L62.9,462.9L65.5,457L63.3,451.4L66.8,444.9L63.5,437.2L58.7,441.5L60.4,447.4L50.5,474.2L47,478.7L48.2,485.7L44.4,491.8L41.5,502.2Z","ชุมพร":"M75.3,485.5L74.9,466.4L80.8,453.6L78.4,450.9L82.3,441.9L85.1,440.2L90.2,427.5L79.6,428.5L75,425.5L68.8,433.4L63.5,437.2L66.8,444.9L63.3,451.4L65.5,457L62.9,462.9L64.1,470.9L58.7,474.3L52.1,482.1L52.8,487.3L56.9,490.1L58.2,486.2L63.1,484.3L67.6,486.9Z","ภูเก็ต":"M40.5,556.2L36.4,558.8L36.6,564.7L40,569.8L43.6,559.3L41.7,557Z","สุราษฎร์ธานี":"M110.9,498.7L114.8,492L108.9,491.3ZM55.3,533.8L63.6,532.2L66.2,540.1L69.8,545.9L77.3,545.8L81.2,548.2L78.6,544.4L86.6,537.4L91.3,529.9L91.6,524L100.5,517.4L100.1,510.8L102.2,502.6L92.1,504.3L88.8,508.3L78.2,505.6L81.3,498.9L75.3,485.5L67.6,486.9L63.1,484.3L58.2,486.2L56.9,490.1L53.5,498.3L46.6,503.3L44,521.9L50.7,526.4L50.9,534Z","กระบี่":"M51.2,550.3L57.9,560.5L65.6,562.6L69.2,567.2L70.2,575.9L74.7,574.7L79.9,577.5L84.9,564.9L85.3,556L81.4,556.4L81.2,548.2L77.3,545.8L69.8,545.9L66.2,540.1L63.6,532.2L55.3,533.8L53.5,545Z","มุกดาหาร":"M321.8,192.6L331.2,188.9L320.4,176L320.5,165.1L315.8,162.5L307.9,162.8L298.8,161.1L291.3,164.3L296.9,171.7L298.6,182.1L303.6,186.8L310.1,186L313.8,190.7Z","พังงา":"M41.7,557L51.2,550.3L53.5,545L55.3,533.8L50.9,534L50.7,526.4L44,521.9L46.6,503.3L41.5,502.2L37.5,501.1L35.3,517.1L35.8,527.9L33.4,537.3L37.3,553.1L40.5,556.2Z","สระแก้ว":"M199.7,321.7L205,324.9L215.7,323.3L216.4,310.7L223.4,311.3L225.8,305.1L230.5,302.8L234.6,294.7L238.4,291.4L241.1,283.7L230.8,285.7L219.2,284.8L213.7,286.2L204.9,284.8L203.5,290.1L197.6,290.9L196,296.9L197.9,300.6L196.5,310.4L195.6,315.5Z","สกลนคร":"M273.2,155.4L277.7,157.9L285.3,166.1L291.3,164.3L298.8,161.1L307.3,145.4L306.3,137.1L300.7,136.8L291.3,139.3L288.7,135.1L291.6,124.9L288.7,119.7L279.1,118.3L270.8,109.6L266,108.3L262,111.6L261.8,115.5L260.5,121.2L261.6,129.5L256.3,136.2L256.5,144.3L271.5,149.6Z","นครศรีธรรมราช":"M100.8,568.6L110.2,567L114.4,569.7L120.1,567.9L127.1,565.4L124.7,551.8L121,540.9L116,543.3L110.5,534.8L108.3,512.7L105.1,503.4L102.2,502.6L100.1,510.8L100.5,517.4L91.6,524L91.3,529.9L86.6,537.4L78.6,544.4L81.2,548.2L81.4,556.4L85.3,556L84.9,564.9L91.7,567.7L97.2,561.7L101.7,563.1Z","นครพนม":"M320.5,165.1L320.2,156.3L323.3,149L323.5,139.7L319.5,133L308.7,126.7L303.7,119.2L300.1,117.2L296.5,110.2L288.7,119.7L291.6,124.9L288.7,135.1L291.3,139.3L300.7,136.8L306.3,137.1L307.3,145.4L298.8,161.1L307.9,162.8L315.8,162.5Z","ปราจีนบุรี":"M196.5,310.4L197.9,300.6L196,296.9L197.6,290.9L203.5,290.1L204.9,284.8L190.9,275.4L188.4,277.4L182.9,272L175.3,274.1L178.2,279.6L169,284.9L162.3,293L165.1,297.2L171.6,297.5L182.3,303.6L188.8,301.9Z","ร้อยเอ็ด":"M287.6,228.2L293.5,221.1L296.3,219.1L294,210.5L288.8,206.3L292.3,202.5L293.2,196.2L298.2,193.8L303.6,186.8L298.6,182.1L285.1,181.8L280.4,180.2L274.9,184.6L276.4,191.4L265.8,192.3L264.1,198L265.4,204.6L262.3,214.4L256.2,216.6L257.5,221.2L262.5,222.4L261.5,227.1L271.1,225.4L277.5,226.8L282.7,225.4Z","นครนายก":"M162.3,293L169,284.9L178.2,279.6L175.3,274.1L166.9,270.4L164,276L159,274.6L154.2,279.4L152.5,281.7L152.4,293.4Z","กาฬสินธุ์":"M265.8,192.3L276.4,191.4L274.9,184.6L280.4,180.2L285.1,181.8L298.6,182.1L296.9,171.7L291.3,164.3L285.3,166.1L277.7,157.9L273.2,155.4L270.8,151.8L261.5,161.1L253.8,157.8L248.5,160.2L251.8,162.4L250.9,172.4L251.9,185.1L259.3,185.2Z","ตราด":"M212.8,368.3L212.4,372.6L224.7,373.6L231.6,378.3L232.1,365.4L234.7,363.8L228.7,354.4L223,352L222.6,347.9L217.1,351.3L215,358.6L215.3,366.8Z","หนองคาย":"M202.6,107.3L212.2,112L223.2,121.9L229.3,129.5L236.7,125.1L238.6,116L252.6,117L257.1,119L261.8,115.5L262,111.6L257.9,108.6L258.9,102L257.3,97.5L251.9,99.4L247.8,105.5L247.3,110.3L234.8,114.2L228.3,118.8L227.2,113.9L220.7,112.6L213.5,108.8L204.9,101.6Z","ฉะเชิงเทรา":"M155.1,315.4L162.5,310.1L168,311.1L172.1,315.8L177.2,317.1L185.6,324.4L187.8,328.6L199.7,321.7L195.6,315.5L196.5,310.4L188.8,301.9L182.3,303.6L171.6,297.5L165.1,297.2L162.3,293L152.4,293.4L152.4,294.1L152.4,294.5L152.4,294.7L152.4,294.9L152.4,295L152.4,295.2L152.3,295.4L152.3,295.5L152.3,295.7L152.3,295.9L152.2,296.1L152.2,296.3L152.2,296.5L152.2,296.7L152.2,296.8L152.2,296.9L152.1,297.1L152.1,297.2L152.1,297.5L152.1,297.7L152.1,297.8L152.1,298L152.1,298.1L152.1,298.3L152.1,298.4L152.1,298.5L152.4,298.6L153.5,300L153.5,300.1L153.3,300.4L153.2,300.4L149.9,305.1L149.9,305.2L154.5,308.2L149.6,315.2Z","มหาสารคาม":"M249.1,224.8L259.2,228.3L261.5,227.1L262.5,222.4L257.5,221.2L256.2,216.6L262.3,214.4L265.4,204.6L264.1,198L265.8,192.3L259.3,185.2L251.9,185.1L250.9,172.4L247.7,178.4L242.1,181L237.4,189.1L237.5,198.2L240,202.6L241.1,210.6L243,216.4Z","ระยอง":"M156,352.3L160.6,351.3L176.8,353.3L190.8,350.6L192.6,343.2L189.5,339.5L186.8,330.2L173.6,335.7L170.5,332.9L160.1,335.4L160.2,340.3Z","จันทบุรี":"M190.8,350.6L212.8,368.3L215.3,366.8L215,358.6L217.1,351.3L222.6,347.9L223.5,345L215.7,323.3L205,324.9L199.7,321.7L187.8,328.6L186.8,330.2L189.5,339.5L192.6,343.2Z","ชัยนาท":"M121.2,248.6L127.8,241.1L124.4,236.4L123.4,230.5L116.8,227.7L115.7,233.2L103.9,232.2L100.5,237.1L103.1,242.7L100.5,248.2L110.9,251Z","สระบุรี":"M138.8,262.1L145.2,268.3L148.5,280.6L154.2,279.4L159,274.6L164,276L166.9,270.4L164.4,259.1L169.4,258.3L176.1,252.9L173.8,243.3L167.6,250.5L160.7,250.7L160.2,254.2L153.8,258.2L149.5,255.4L141.5,258.4Z","ลำปาง":"M64.4,132.2L70.4,138.9L82.2,144.2L85.6,147L89.3,141.6L86.2,135.1L89.1,123L84.5,121.4L94.5,110.8L100,108L106.1,98.4L112.3,93.1L117.6,84.1L117.3,74.7L109.1,67L102.4,63.2L98.8,48.8L94,47.8L92.1,62.3L86,66.1L83.9,73L82.3,87.2L75,96.9L69.2,99.8L73.1,115.1L71.1,127.6L63.2,128.1Z","อุตรดิตถ์":"M111.1,148.9L123.2,145.6L122.8,140.7L131.4,137.5L138.8,137L144.8,131.9L150.6,124.4L155.7,122.8L157.1,116.1L164.4,108.3L164.3,95.9L160,94L153,99.9L149.7,107.5L143.6,109.5L133.5,108.7L130.5,110.2L123.1,112.9L118,117.7L107.7,120L111.3,128.3L109.3,132.8L113.2,135.6Z","เชียงใหม่":"M28.4,127.6L30.4,131.9L37.5,130.3L38.9,142.7L41.7,145.4L47.8,144L49.1,140.5L47.2,119.1L54.5,120.6L62.7,118L59.3,109.8L58.2,99.7L54,97.2L58,91.6L64.6,87L68.8,80.8L75.2,79.2L78,84.5L82.3,87.2L83.9,73L86,66.1L81.7,57.3L83.4,54L80,36.1L86.8,29.4L85.2,25.9L90.9,14.3L82.2,17.8L77.7,15.1L71.9,16.4L69.8,27.7L67.5,33L61.8,29.7L44.9,34.8L50.7,44.9L49.4,56.3L52.2,63.3L42,64.5L38.6,59.1L35.1,59.2L31.3,69.7L27.8,74.2L29.6,82.6L34.8,85.4L27.6,91.8L33.1,96.2L32,101.4L35.2,111.7L26.5,113.7L30.2,120.4Z","ลำพูน":"M64.4,132.2L63.2,128.1L71.1,127.6L73.1,115.1L69.2,99.8L75,96.9L82.3,87.2L78,84.5L75.2,79.2L68.8,80.8L64.6,87L58,91.6L54,97.2L58.2,99.7L59.3,109.8L62.7,118L54.5,120.6L56,135.3Z","นราธิวาส":"M178.3,657.6L185,658.1L186.5,663.2L191.1,663.8L197.7,658.3L197.9,653L204.3,645.9L204,641.4L192.2,632.2L188.1,626.5L182.3,627.1L174.9,633.6L173.6,645.3L177.1,649.5Z","ปัตตานี":"M182.3,627.1L188.1,626.5L180.8,614.4L171.8,611.7L159.1,613.9L157.7,619.2L161,624.2L171.4,627.3L178.5,625.3Z","ยะลา":"M149.4,638.7L155.6,640L161.8,643.8L161.7,653.6L157.5,656.4L155.8,662.3L162.2,670L167.7,665.5L168.4,661L178.3,657.6L177.1,649.5L173.6,645.3L174.9,633.6L182.3,627.1L178.5,625.3L171.4,627.3L161,624.2L158.3,630.5L155.3,630.6Z","ตรัง":"M79.9,577.5L85.7,593.6L91.3,596.1L93.7,600.4L100.7,601.5L110.5,598.5L109.6,593.1L103.4,580.8L104.3,576.8L100.8,568.6L101.7,563.1L97.2,561.7L91.7,567.7L84.9,564.9Z","พัทลุง":"M114.8,602.6L117.2,599.9L125.7,598L131,594.8L129.2,584.6L122.7,583.1L120.1,567.9L114.4,569.7L110.2,567L100.8,568.6L104.3,576.8L103.4,580.8L109.6,593.1L110.5,598.5Z","สงขลา":"M149.4,638.7L155.3,630.6L158.3,630.5L161,624.2L157.7,619.2L159.1,613.9L146.4,608.5L136.1,595.7L131.7,585.2L127.1,565.4L120.1,567.9L122.7,583.1L129.2,584.6L131,594.8L125.7,598L117.2,599.9L114.8,602.6L115.8,609.1L120.7,611.5L121.3,619.8L130.8,629.1L141.4,632.2L148,632.5Z","แม่ฮ่องสอน":"M28.4,127.6L30.2,120.4L26.5,113.7L35.2,111.7L32,101.4L33.1,96.2L27.6,91.8L34.8,85.4L29.6,82.6L27.8,74.2L31.3,69.7L35.1,59.2L38.6,59.1L42,64.5L52.2,63.3L49.4,56.3L50.7,44.9L44.9,34.8L34.9,34.1L25.9,29.8L26.1,37.1L18.3,40.1L15.2,53.3L17.2,61.8L9.9,69.3L13.3,72.5L14.2,85.1L0,88.8L0,96.1L7.8,96.9L12.8,111.8L10,116.6L13.1,120.9L17.7,121.2L22.9,117.7Z","สตูล":"M100.7,601.5L97.8,605.5L99.2,613.8L108.3,620.1L110.3,628.3L116.5,628.1L121.3,619.8L120.7,611.5L115.8,609.1L114.8,602.6L110.5,598.5Z"};
+const MAP_W=360,MAP_H=670;
+const REG = ['ภาคเหนือ','ภาคตะวันออกเฉียงเหนือ','ภาคกลาง','ภาคตะวันออก','ภาคตะวันตก','ภาคใต้'];
+const SPEC_ORDER = ['กฎหมาย / รัฐศาสตร์','เศรษฐศาสตร์ / บริหารธุรกิจ','สถาปัตยกรรม / วิศวกรรมโยธา','ประเมินราคาทรัพย์สิน / อสังหาริมทรัพย์'];
+const SPEC_BAR = ['#0B2A4A','#2B5584','#7F9BDB','#C9A227','#8C7B5A','#5B6B84'];
+const MTH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const DAY = 86400000;
+const TONE = {
+  expired:{bg:'#FBE3DF',fg:'#8A1F11',t:'ครบวาระ'},
+  d1:{bg:'#FDE0C2',fg:'#6E3200',t:'ครบใน '+CONFIG.WARN[0]+' วัน'},
+  d2:{bg:'#FFF1C7',fg:'#6B5200',t:'ครบใน '+(CONFIG.WARN[0]+1)+'-'+CONFIG.WARN[1]+' วัน'},
+  d3:{bg:'#DDE9F7',fg:'#17436F',t:'ครบใน '+(CONFIG.WARN[1]+1)+'-'+CONFIG.WARN[2]+' วัน'},
+  ok:{bg:'#DDF0E6',fg:'#14573A',t:'ปกติ'},
+  pending:{bg:'#E8E1F5',fg:'#44307A',t:'อยู่ระหว่างแต่งตั้ง'},
+  out:{bg:'#E6E6E6',fg:'#4A4A4A',t:'พ้นวาระ'},
+  nodate:{bg:'#F3E3C6',fg:'#5A3D00',t:'ไม่มีวันครบวาระ'}
+};
+const PS = {
+  ok:{fill:'#9CCBB2',bd:'#9CCBB2',bg:'#E3F3EA',fg:'#14573A',t:'ปกติ'},
+  exp:{fill:'#F2B84B',bd:'#C98F1B',bg:'#F2B84B',fg:'#3A2600',t:'มีผู้ครบวาระ'},
+  wait:{fill:'#7F9BDB',bd:'#5873B8',bg:'#7F9BDB',fg:'#0B1B38',t:'ขาด · รอแต่งตั้ง'},
+  short:{fill:'#A8322A',bd:'#7A1F19',bg:'#A8322A',fg:'#FFFFFF',t:'ขาดกรรมการ'}
+};
+const CACHE_KEY = 'pvc-dashboard-cache-v1';
+
+/* ===== เครื่องมือ ===== */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n) => Number(n).toLocaleString('en-US');
+const thd = (d) => d ? d.getDate() + ' ' + MTH[d.getMonth()] + ' ' + (d.getFullYear() + 543) : '—';
+const today0 = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
+const dkey = (d) => d ? d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() : '';
+const TH_M = {'ม.ค':0,'ก.พ':1,'มี.ค':2,'เม.ย':3,'พ.ค':4,'มิ.ย':5,'ก.ค':6,'ส.ค':7,'ก.ย':8,'ต.ค':9,'พ.ย':10,'ธ.ค':11,
+  'มกราคม':0,'กุมภาพันธ์':1,'มีนาคม':2,'เมษายน':3,'พฤษภาคม':4,'มิถุนายน':5,'กรกฎาคม':6,'สิงหาคม':7,'กันยายน':8,'ตุลาคม':9,'พฤศจิกายน':10,'ธันวาคม':11};
+function fixY(y){ y = +y; if (y < 100) y += (y > 50 ? 2500 : 2000); if (y > 2400) y -= 543; return y; }
+function parseDate(cell){
+  if (!cell) return null;
+  const v = cell.v, f = cell.f;
+  if (typeof v === 'string') {
+    let m = v.match(/^Date\((\d+),(\d+),(\d+)/);
+    if (m) return new Date(fixY(m[1]), +m[2], +m[3]);
+  }
+  const s = String(f != null ? f : (v != null ? v : '')).trim();
+  if (!s) return null;
+  let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if (m) return new Date(fixY(m[3]), +m[2] - 1, +m[1]);
+  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(fixY(m[1]), +m[2] - 1, +m[3]);
+  m = s.match(/^(\d{1,2})\s+([^\s\d]+?)\.?\s+(\d{2,4})$/);
+  if (m) { const k = m[2].replace(/\.$/, ''); const mi = TH_M[k] != null ? TH_M[k] : TH_M[k.replace(/\.$/,'')]; if (mi != null) return new Date(fixY(m[3]), mi, +m[1]); }
+  if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + v * DAY); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+  return null;
+}
+const txt = (cell) => cell == null ? '' : String(cell.f != null && typeof cell.v !== 'string' ? cell.f : (cell.v != null ? cell.v : '')).trim();
+
+/* ===== โหลดข้อมูล ===== */
+async function fetchSheet(){
+  const url = 'https://docs.google.com/spreadsheets/d/' + CONFIG.SHEET_ID + '/gviz/tq?tqx=out:json&headers=1&sheet=' + encodeURIComponent(CONFIG.SHEET_NAME) + '&_=' + Date.now();
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('http ' + res.status);
+  const text = await res.text();
+  const a = text.indexOf('{'), b = text.lastIndexOf('}');
+  if (a < 0 || b < 0) throw new Error('format');
+  const json = JSON.parse(text.slice(a, b + 1));
+  if (json.status === 'error') throw new Error('sheet');
+  return json.table;
+}
+function tableToRows(table){
+  let labels = table.cols.map((c) => (c.label || '').trim());
+  let rows = table.rows.map((r) => r.c || []);
+  if (!labels.some((l) => l.indexOf('จังหวัด') >= 0) && rows.length) { labels = rows[0].map(txt); rows = rows.slice(1); }
+  const find = (...keys) => labels.findIndex((l) => keys.some((k) => l.indexOf(k) >= 0));
+  const ix = { prov: find('จังหวัด'), name: find('ชื่อ'), spec: find('สาขา'), start: find('วันแต่งตั้ง'), end: find('วันครบวาระ'),
+    st: find('สถานะการดำรงตำแหน่ง', 'การดำรงตำแหน่ง'), step: find('ขั้นตอน'), note: find('หมายเหตุ') };
+  if (ix.prov < 0 || ix.name < 0 || ix.st < 0) throw new Error('columns');
+  return rows.map((c) => ({
+    prov: txt(c[ix.prov]), name: txt(c[ix.name]), spec: ix.spec >= 0 ? txt(c[ix.spec]) : '',
+    s: ix.start >= 0 ? parseDate(c[ix.start]) : null, e: ix.end >= 0 ? parseDate(c[ix.end]) : null,
+    stText: txt(c[ix.st]), step: ix.step >= 0 ? txt(c[ix.step]) : '', note: ix.note >= 0 ? txt(c[ix.note]) : ''
+  })).filter((r) => r.name);
+}
+
+/* ===== คำนวณ ===== */
+let PEOPLE = [], PST = [], SPECS = [], STATE = { sel: null, flt: 'all', q: '', yr: '', shown: CONFIG.PAGE };
+const PIDX = {}; PROVS.forEach((p, i) => { PIDX[p[0]] = i; });
+
+function build(raw){
+  const T = today0();
+  const [w1, w2, w3] = CONFIG.WARN;
+  PEOPLE = raw.map((r) => {
+    const st = /ระหว่าง|รอ/.test(r.stText) ? 'P' : /ลาออก/.test(r.stText) ? 'R' : /เสียชีวิต/.test(r.stText) ? 'D' : /พ้น/.test(r.stText) ? 'X' : 'A';
+    let key = 'out', days = null;
+    if (st === 'A') {
+      if (r.e) { days = Math.round((r.e - T) / DAY); key = days < 0 ? 'expired' : days <= w1 ? 'd1' : days <= w2 ? 'd2' : days <= w3 ? 'd3' : 'ok'; }
+      else key = 'nodate';
+    } else if (st === 'P') key = 'pending';
+    return Object.assign({}, r, { pi: PIDX[r.prov] != null ? PIDX[r.prov] : -1, st, key, days, yr: r.s ? String(r.s.getFullYear() + 543) : '' });
+  });
+  const seen = []; PEOPLE.forEach((p) => { if (p.spec && seen.indexOf(p.spec) < 0) seen.push(p.spec); });
+  SPECS = SPEC_ORDER.filter((s) => seen.indexOf(s) >= 0).concat(seen.filter((s) => SPEC_ORDER.indexOf(s) < 0));
+  PST = PROVS.map((pv, i) => {
+    const ps = PEOPLE.filter((x) => x.pi === i);
+    const act = ps.filter((x) => x.st === 'A');
+    const exp = act.filter((x) => x.key === 'expired').length;
+    const pend = ps.filter((x) => x.st === 'P').length;
+    const specs = []; act.forEach((x) => { if (x.spec && specs.indexOf(x.spec) < 0) specs.push(x.spec); });
+    const state = act.length < CONFIG.PER_PROV ? (pend > 0 ? 'wait' : 'short') : (exp > 0 ? 'exp' : 'ok');
+    return { act: act.length, exp, pend, specs, state, ps };
+  });
+}
+const chipOf = (p) => p.key === 'out' ? { t: 'พ้นวาระ · ' + (p.st === 'R' ? 'ลาออก' : p.st === 'D' ? 'เสียชีวิต' : 'เหตุอื่น'), bg: TONE.out.bg, fg: TONE.out.fg } : TONE[p.key];
+const chipHtml = (p) => { const c = chipOf(p); return '<span class="chip" style="background:' + c.bg + ';color:' + c.fg + '">' + esc(c.t) + '</span>'; };
+
+/* ===== แสดงผล ===== */
+function renderTop(){
+  const T = today0();
+  const active = PEOPLE.filter((x) => x.st === 'A');
+  const expired = active.filter((x) => x.key === 'expired');
+  const expProvs = PST.filter((x) => x.exp > 0).length;
+  const out = PEOPLE.filter((x) => x.key === 'out');
+  const pend = PEOPLE.filter((x) => x.st === 'P');
+  const covered = PST.filter((x) => x.act > 0).length;
+
+  // นับถอยหลัง: กลุ่มที่ครบวาระวันเดียวกันมากที่สุดในอนาคต
+  const grp = {}; active.filter((x) => x.e && x.e >= T).forEach((x) => { const k = dkey(x.e); (grp[k] = grp[k] || []).push(x); });
+  const best = Object.values(grp).sort((a, b) => b.length - a.length || a[0].e - b[0].e)[0];
+  if (best) {
+    const e = best[0].e;
+    const sg = {}; best.forEach((x) => { if (x.s) { const k = dkey(x.s); sg[k] = (sg[k] || 0) + 1; } });
+    const sk = Object.keys(sg).sort((a, b) => sg[b] - sg[a])[0];
+    const s = sk ? best.find((x) => dkey(x.s) === sk).s : null;
+    $('cDays').textContent = fmt(Math.round((e - T) / DAY));
+    $('cText').innerHTML = 'ผู้ทรงคุณวุฒิ <strong style="color:#E3C25A">' + fmt(best.length) + ' ราย</strong> จะครบวาระพร้อมกัน<br>ในวันที่ <strong>' + thd(e) + '</strong>';
+    if (s) {
+      const pct = Math.max(0, Math.min(100, Math.round((T - s) / (e - s) * 100)));
+      $('cStart').textContent = 'แต่งตั้ง ' + thd(s); $('cPct').textContent = 'ผ่านมาแล้ว ' + pct + '%'; $('cBar').style.width = pct + '%';
+    }
+  } else { $('cDays').textContent = '–'; $('cText').textContent = 'ไม่มีกลุ่มที่จะครบวาระในอนาคต'; }
+
+  const kpis = [
+    ['ผู้ทรงคุณวุฒิที่ปฏิบัติหน้าที่', fmt(active.length), 'ราย', '#0B2A4A'],
+    ['จังหวัดที่มีกรรมการ', fmt(covered), 'จากทั้งหมด 77 จังหวัด', '#14573A'],
+    ['ครบวาระแล้ว', fmt(expired.length), 'ใน ' + expProvs + ' จังหวัด · ยังอยู่ในรายชื่อ', '#A8322A'],
+    ['พ้นวาระ', fmt(out.length), 'ลาออก ' + out.filter((x) => x.st === 'R').length + ' · เสียชีวิต ' + out.filter((x) => x.st === 'D').length, '#4A5A70'],
+    ['อยู่ระหว่างแต่งตั้ง', fmt(pend.length), 'ผู้ได้รับการสรรหา', '#44307A']
+  ];
+  $('kpis').innerHTML = kpis.map((k) => '<div class="kpi"><div class="tick" style="background:' + k[3] + '"></div><div class="l">' + k[0] + '</div><div class="v" style="color:' + k[3] + '">' + k[1] + '</div><div class="s">' + esc(k[2]) + '</div></div>').join('');
+
+  // ประเด็น
+  const short = PST.map((x, i) => ({ x, i })).filter((o) => o.x.act < CONFIG.PER_PROV);
+  const valSpec = SPECS.find((s) => s.indexOf('ประเมินราคา') >= 0);
+  const valPeople = active.filter((x) => x.spec === valSpec);
+  const valProvs = PST.filter((x) => x.specs.indexOf(valSpec) >= 0).length;
+  const odd = active.filter((x) => x.s && x.e && Math.abs((x.e - new Date(x.s.getFullYear() + 3, x.s.getMonth(), x.s.getDate())) / DAY) > 3);
+  const badProv = PEOPLE.filter((x) => x.pi < 0);
+  const noDate = active.filter((x) => !x.e);
+  const checks = odd.map((x) => x.name + ' (' + x.prov + ')').concat(badProv.map((x) => x.name + ' (ชื่อจังหวัด “' + x.prov + '” ไม่ตรงรายการ)'), noDate.map((x) => x.name + ' (ไม่มีวันครบวาระ)'));
+  const checkBody = (odd.length ? 'วันแต่งตั้งกับวันครบวาระไม่ห่างกัน 3 ปี ถ้าเป็นการแต่งตั้งแทนตามวาระที่เหลือถือว่าปกติ: ' : '') + checks.join(' · ');
+  const ins = [
+    ['ต้องดำเนินการ', '#FBE3DF', '#8A1F11', expired.length + ' รายครบวาระแล้วใน ' + expProvs + ' จังหวัด', 'วันครบวาระผ่านไปแล้ว แต่ยังอยู่ในรายชื่อ ต้องตัดสินใจว่าจะต่อวาระหรือสรรหาใหม่'],
+    ['ช่องว่างสาขา', '#FFF1C7', '#6B5200', 'สาขาประเมินราคา/อสังหาริมทรัพย์ มีเพียง ' + valPeople.length + ' ราย', 'อยู่ใน ' + valProvs + ' จังหวัดเท่านั้น อีก ' + (77 - valProvs) + ' จังหวัดยังไม่มีผู้ทรงคุณวุฒิสาขานี้'],
+    ['ขาดกรรมการ', '#E8E1F5', '#44307A', short.length + ' จังหวัดมีกรรมการไม่ครบ ' + CONFIG.PER_PROV + ' ราย', short.length ? short.map((o) => PROVS[o.i][0]).join(' · ') + ' · ' + short.filter((o) => o.x.pend > 0).length + ' จังหวัดมีผู้ได้รับการสรรหาอยู่ระหว่างแต่งตั้ง' : 'ทุกจังหวัดมีกรรมการครบ'],
+    ['ตรวจข้อมูล', '#DDE9F7', '#17436F', checks.length ? checks.length + ' รายการควรตรวจใน Google Sheets' : 'ไม่พบข้อมูลที่ผิดปกติ', checks.length ? checkBody : 'วันแต่งตั้งและวันครบวาระสอดคล้องกับวาระ 3 ปีทุกราย']
+  ];
+  $('ins').innerHTML = ins.map((n) => '<div class="card"><span class="chip" style="align-self:flex-start;background:' + n[1] + ';color:' + n[2] + '">' + n[0] + '</span><div class="t">' + esc(n[3]) + '</div><div class="b">' + esc(n[4]) + '</div></div>').join('');
+
+  // ไทม์ไลน์
+  const mc = [];
+  for (let i = 0; i < 24; i++) { const d = new Date(T.getFullYear(), T.getMonth() + i, 1); mc.push({ d, c: active.filter((x) => x.e && x.e >= T && x.e.getFullYear() === d.getFullYear() && x.e.getMonth() === d.getMonth()).length }); }
+  const maxC = Math.max(1, ...mc.map((m) => m.c));
+  $('tlBars').innerHTML = mc.map((m) => { const peak = m.c === maxC && m.c > 0; return '<div class="tl-col" title="' + MTH[m.d.getMonth()] + ' ' + (m.d.getFullYear() + 543) + ': ' + m.c + ' ราย"><span style="color:' + (peak ? '#8A6A00' : '#0B2A4A') + '">' + (m.c || '') + '</span><i style="height:' + (m.c ? Math.max(10, Math.round(m.c / maxC * 190)) : 3) + 'px;background:' + (peak ? '#C9A227' : m.c ? '#2B5584' : '#CFC8B0') + '"></i></div>'; }).join('');
+  $('tlLabs').innerHTML = mc.map((m, i) => '<span>' + ((i % 3 === 0 || m.c > 0) ? MTH[m.d.getMonth()] + ' ' + String((m.d.getFullYear() + 543) % 100) : '') + '</span>').join('');
+  const pk = mc.find((m) => m.c === maxC && m.c > 0);
+  $('tlNote').textContent = (pk ? 'จุดสูงสุดคือ ' + MTH[pk.d.getMonth()] + ' ' + (pk.d.getFullYear() + 543) + ' มี ' + fmt(pk.c) + ' รายครบวาระพร้อมกัน' : 'ไม่มีผู้ครบวาระในช่วง 24 เดือนนี้') + ' ส่วนรายที่ครบวาระแล้วไม่นับในกราฟนี้ (' + expired.length + ' ราย)';
+
+  // สาขา
+  const sc = SPECS.map((s) => active.filter((x) => x.spec === s).length);
+  const sMax = Math.max(1, ...sc);
+  $('specs').innerHTML = SPECS.map((s, k) => '<div class="meter"><div class="hd"><span style="font-weight:600">' + esc(s) + '</span><span style="white-space:nowrap"><strong>' + sc[k] + '</strong> ราย · ' + Math.round(sc[k] / Math.max(1, active.length) * 100) + '%</span></div><div class="bar"><i style="width:' + Math.max(2, Math.round(sc[k] / sMax * 100)) + '%;background:' + SPEC_BAR[k % SPEC_BAR.length] + '"></i></div></div>').join('');
+  $('specNote').textContent = 'สาขาประเมินราคาทรัพย์สิน/อสังหาริมทรัพย์ซึ่งเป็นงานหลักของกอง มีเพียง ' + valPeople.length + ' ราย (' + Math.round(valPeople.length / Math.max(1, active.length) * 1000) / 10 + '%) ใน ' + valProvs + ' จังหวัด';
+
+  // ความหลากหลาย
+  const wa = PST.filter((x) => x.act > 0);
+  const d3 = wa.filter((x) => x.specs.length >= 3).length, d2 = wa.filter((x) => x.specs.length === 2).length;
+  const d1 = PST.map((x, i) => ({ x, i })).filter((o) => o.x.act > 0 && o.x.specs.length === 1);
+  $('divs').innerHTML = [['ครบ 3 สาขาที่ต่างกัน', d3, '#14573A'], ['2 สาขา (มีสาขาซ้ำ)', d2, '#C9A227'], ['สาขาเดียวทั้งหมด', d1.length, '#A8322A']].map((d) => '<div class="meter"><div class="hd"><span style="font-weight:600">' + d[0] + '</span><span><strong>' + d[1] + '</strong> จังหวัด</span></div><div class="bar"><i style="width:' + Math.max(2, Math.round(d[1] / 77 * 100)) + '%;background:' + d[2] + '"></i></div></div>').join('');
+  $('divNote').textContent = d1.length ? 'จังหวัดที่ทุกคนอยู่สาขาเดียวกัน: ' + d1.map((o) => PROVS[o.i][0]).join(' · ') : 'ไม่มีจังหวัดที่ทุกคนอยู่สาขาเดียวกัน';
+
+  // ประกาศ: รวมวันแต่งตั้งจากข้อมูลกับไฟล์ประกาศ
+  const ag = {};
+  const grpOf = (d) => { const k = dkey(d); return ag[k] = ag[k] || { s: d, act: 0, maxE: null, doc: null }; };
+  PEOPLE.filter((x) => x.s).forEach((x) => { const g = grpOf(x.s); if (x.st === 'A') g.act++; if (x.e && (!g.maxE || x.e > g.maxE)) g.maxE = x.e; });
+  DOCS.forEach((d) => { const p = d.date.split('-').map(Number); const g = grpOf(new Date(p[0], p[1] - 1, p[2])); g.doc = d; });
+  const al = Object.values(ag).sort((a, b) => a.s - b.s);
+  const aMax = Math.max(1, ...al.map((a) => a.act));
+  $('annH').textContent = 'ประกาศแต่งตั้ง ' + al.length + ' ฉบับ';
+  $('anns').innerHTML = al.map((a) => {
+    const endD = a.maxE || new Date(a.s.getFullYear() + 3, a.s.getMonth(), a.s.getDate());
+    const live = endD >= T;
+    const docLine = a.doc
+      ? '<a class="doc" href="' + esc(a.doc.url) + '" target="_blank" rel="noopener" aria-label="เปิดไฟล์ประกาศวันที่ ' + thd(a.s) + ' (เปิดแท็บใหม่)">เปิดไฟล์ประกาศ</a><span>ตามประกาศ ' + fmt(a.doc.n) + ' ราย</span>'
+      : '<span class="nodoc">ยังไม่มีไฟล์ประกาศในระบบ</span>';
+    return '<div class="annrow"><div class="ann"><span class="d">' + thd(a.s) + '</span><span class="chip" style="background:' + (live ? '#DDF0E6' : '#E6E6E6') + ';color:' + (live ? '#14573A' : '#4A4A4A') + '">' + (live ? 'มีผลบังคับใช้' : 'ครบวาระ') + '</span><div class="bar"><i style="width:' + (a.act ? Math.max(3, Math.round(a.act / aMax * 100)) : 0) + '%;background:#0B2A4A"></i></div><span class="n"><strong>' + a.act + '</strong> ราย</span></div><div class="docline">' + docLine + '</div></div>';
+  }).join('');
+}
+
+function buildMap(){
+  const svg = $('mapSvg');
+  let h = '';
+  PROVS.forEach((p, i) => { h += '<path class="pv" data-i="' + i + '" d="' + (MAPD[p[0]] || '') + '" fill="#D9D3C0"><title>' + esc(p[0]) + '</title></path>'; });
+  h += '<path id="selOutline" d="" fill="none" stroke="#0B2A4A" stroke-width="2.4" stroke-linejoin="round" pointer-events="none"></path>';
+  svg.innerHTML = h;
+  svg.addEventListener('click', (e) => { const t = e.target.closest('path.pv'); if (t) selectProv(+t.dataset.i); });
+  const opts = PROVS.map((p, i) => ({ i, t: p[0] })).sort((a, b) => a.t.localeCompare(b.t, 'th'));
+  $('provSel').innerHTML = opts.map((o) => '<option value="' + o.i + '">' + esc(o.t) + '</option>').join('');
+  $('provSel').addEventListener('change', (e) => selectProv(+e.target.value));
+}
+function renderMap(){
+  const cnt = { ok: 0, exp: 0, wait: 0, short: 0 };
+  document.querySelectorAll('#mapSvg path.pv').forEach((el) => {
+    const i = +el.dataset.i, s = PST[i];
+    cnt[s.state]++;
+    el.setAttribute('fill', PS[s.state].fill);
+    el.querySelector('title').textContent = PROVS[i][0] + ' · ' + PS[s.state].t + ' · ปฏิบัติหน้าที่ ' + s.act + ' ราย';
+  });
+  $('legend').innerHTML = ['ok', 'exp', 'wait', 'short'].map((k) => '<div class="leg"><span class="sw" style="background:' + PS[k].fill + ';border:1px solid ' + PS[k].bd + '"></span><span>' + PS[k].t + '</span><strong>' + cnt[k] + '</strong></div>').join('');
+  $('regions').innerHTML = REG.map((rn, ri) => { const idx = PROVS.map((p, i) => i).filter((i) => PROVS[i][1] === ri); return '<div class="reg"><b>' + rn + '</b><span>' + idx.length + ' จังหวัด · ปฏิบัติหน้าที่ ' + idx.reduce((a, i) => a + PST[i].act, 0) + ' ราย</span></div>'; }).join('');
+  $('mapSub').textContent = 'กดจังหวัดบนแผนที่หรือเลือกจากรายการเพื่อดูรายชื่อ · สีแสดงสถานะ โดยใช้ ' + CONFIG.PER_PROV + ' รายต่อจังหวัดตามข้อมูลปัจจุบัน';
+  if (STATE.sel == null) { const f = PST.findIndex((x) => x.state === 'short'); STATE.sel = f >= 0 ? f : PST.findIndex((x) => x.state === 'wait'); if (STATE.sel < 0) STATE.sel = 0; }
+  selectProv(STATE.sel);
+}
+function selectProv(i){
+  STATE.sel = i;
+  const s = PST[i], c = PS[s.state];
+  $('selOutline').setAttribute('d', MAPD[PROVS[i][0]] || '');
+  $('provSel').value = String(i);
+  $('pName').textContent = PROVS[i][0];
+  const chip = $('pChip'); chip.textContent = c.t; chip.style.background = c.bg; chip.style.color = c.fg;
+  $('pMeta').textContent = REG[PROVS[i][1]] + ' · ปฏิบัติหน้าที่ ' + s.act + '/' + CONFIG.PER_PROV + ' ราย';
+  const order = { A: 0, P: 1, R: 2, D: 2, X: 2 };
+  const ps = s.ps.slice().sort((a, b) => order[a.st] - order[b.st]);
+  $('pPeople').innerHTML = ps.length ? ps.map((p) => {
+    let term = p.st === 'A' ? (p.e ? thd(p.s) + ' – ' + thd(p.e) + (p.days < 0 ? ' · เกินมา ' + fmt(-p.days) + ' วัน' : ' · เหลือ ' + fmt(p.days) + ' วัน') : 'ยังไม่มีวันครบวาระ')
+      : p.st === 'P' ? 'ยังไม่มีวันแต่งตั้ง' : (p.e ? 'วาระเดิมถึง ' + thd(p.e) : 'ไม่ระบุวาระ');
+    return '<div class="person"><div class="n">' + esc(p.name) + '</div><div class="m">' + esc(p.spec || 'ยังไม่ระบุสาขา') + '</div><div class="m" style="color:#D9E2EE">' + term + '</div>' + (p.note ? '<div class="m">หมายเหตุ: ' + esc(p.note) + '</div>' : '') + '<div style="margin-top:4px">' + chipHtml(p) + '</div></div>';
+  }).join('') : '<div class="m">ไม่มีรายชื่อในจังหวัดนี้</div>';
+}
+
+const DEFS = [
+  ['all', 'ทั้งหมด', (x) => x.st === 'A' || x.st === 'P'],
+  ['expired', 'ครบวาระ', (x) => x.key === 'expired'],
+  ['soon', 'ครบใน ' + CONFIG.WARN[2] + ' วัน', (x) => x.key === 'd1' || x.key === 'd2' || x.key === 'd3'],
+  ['pending', 'อยู่ระหว่างแต่งตั้ง', (x) => x.key === 'pending'],
+  ['out', 'พ้นวาระ', (x) => x.key === 'out']
+];
+function currentRows(){
+  const cur = DEFS.find((d) => d[0] === STATE.flt);
+  const q = STATE.q.trim(), ql = q.toLowerCase();
+  const order = { A: 0, P: 1, R: 2, D: 2, X: 2 };
+  return PEOPLE.filter(cur[2]).filter((x) => !ql || x.name.toLowerCase().indexOf(ql) >= 0 || x.prov.indexOf(q) >= 0).filter((x) => !STATE.yr || x.yr === STATE.yr)
+    .sort((a, b) => (order[a.st] - order[b.st]) || ((a.days != null && b.days != null) ? a.days - b.days : 0) || (a.pi - b.pi));
+}
+function renderTable(){
+  $('flt').innerHTML = DEFS.map((d) => '<button type="button" data-k="' + d[0] + '" aria-pressed="' + (d[0] === STATE.flt) + '">' + d[1] + ' <span style="opacity:.8">(' + PEOPLE.filter(d[2]).length + ')</span></button>').join('');
+  const base = PEOPLE.filter(DEFS.find((d) => d[0] === STATE.flt)[2]);
+  const ys = [...new Set(base.map((x) => x.yr).filter(Boolean))]; if (STATE.yr && ys.indexOf(STATE.yr) < 0) ys.push(STATE.yr); ys.sort();
+  $('yr').innerHTML = '<option value="">ทุกปี (' + base.length + ')</option>' + ys.map((y) => '<option value="' + y + '">พ.ศ. ' + y + ' (' + base.filter((x) => x.yr === y).length + ')</option>').join('');
+  $('yr').value = STATE.yr;
+  const rows = currentRows(), show = rows.slice(0, STATE.shown);
+  $('tbody').innerHTML = show.map((x) => '<tr><td class="nm">' + esc(x.name) + '</td><td>' + esc(x.prov) + '</td><td style="color:#3B4B62;font-size:14px">' + esc(x.spec || '—') + '</td><td>' + (x.s ? thd(x.s) : '—') + '</td><td>' + (x.st === 'A' && x.e ? thd(x.e) : '—') + '</td><td class="num" style="font-weight:700;color:' + (x.days != null && x.days < 0 ? '#A8322A' : '#14233A') + '">' + (x.days != null ? fmt(x.days) : '—') + '</td><td>' + chipHtml(x) + '</td></tr>').join('');
+  $('noRows').hidden = rows.length > 0;
+  const left = rows.length - show.length;
+  $('more').hidden = left <= 0; $('more').textContent = 'แสดงเพิ่มอีก ' + Math.min(left, CONFIG.PAGE) + ' ราย (เหลือ ' + left + ')';
+  $('tblNote').textContent = 'แสดง ' + show.length + ' จาก ' + fmt(rows.length) + ' รายการ' + (STATE.flt === 'all' ? ' (อยู่ในวาระและอยู่ระหว่างแต่งตั้ง ไม่รวมผู้พ้นวาระ)' : '') + (STATE.yr ? ' · แต่งตั้งปี พ.ศ. ' + STATE.yr : '') + ' · เรียงจากครบวาระก่อน';
+}
+function downloadCsv(){
+  const rows = currentRows();
+  const head = ['ชื่อ-สกุล', 'จังหวัด', 'สาขาเชี่ยวชาญ', 'วันแต่งตั้ง', 'วันครบวาระ', 'คงเหลือ (วัน)', 'สถานะ', 'หมายเหตุ'];
+  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const body = rows.map((x) => [x.name, x.prov, x.spec, x.s ? thd(x.s) : '', x.e ? thd(x.e) : '', x.days != null ? x.days : '', chipOf(x).t, x.note].map(q).join(','));
+  const blob = new Blob(['\ufeff' + [head.map(q).join(',')].concat(body).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); const T = today0();
+  a.href = URL.createObjectURL(blob); a.download = 'กรรมการผู้ทรงคุณวุฒิ_' + (T.getFullYear() + 543) + '-' + (T.getMonth() + 1) + '-' + T.getDate() + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ===== เริ่มทำงาน ===== */
+function setStatus(kind, text){ $('dot').className = 'dot ' + kind; $('statusText').textContent = text; }
+function stamp(d){ return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') + ' น. ' + thd(d); }
+function apply(raw, when, fromCache){
+  build(raw); renderTop(); renderMap(); renderTable();
+  setStatus(fromCache ? 'err' : 'ok', (fromCache ? 'แสดงข้อมูลที่บันทึกไว้เมื่อ ' : 'ข้อมูลสดจาก Google Sheets · โหลดเมื่อ ') + stamp(when));
+  $('footSrc').textContent = 'แหล่งข้อมูล: Google Sheets แผ่น “' + CONFIG.SHEET_NAME + '” · ' + fmt(PEOPLE.length) + ' แถว · โหลดเมื่อ ' + stamp(when);
+}
+async function load(){
+  setStatus('', 'กำลังโหลดข้อมูลจาก Google Sheets');
+  try {
+    const raw = tableToRows(await fetchSheet());
+    if (!raw.length) throw new Error('empty');
+    const now = new Date();
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: now.getTime(), raw })); } catch (e) {}
+    $('loadMsg').hidden = true;
+    apply(raw, now, false);
+  } catch (err) {
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
+    const why = err.message === 'columns' ? 'ไม่พบคอลัมน์ จังหวัด / ชื่อ-สกุล / สถานะการดำรงตำแหน่ง ในแผ่น “' + CONFIG.SHEET_NAME + '”'
+      : err.message === 'empty' ? 'แผ่น “' + CONFIG.SHEET_NAME + '” ไม่มีรายชื่อ'
+      : 'เชื่อมต่อ Google Sheets ไม่ได้ ตรวจว่าแชร์ไฟล์แบบ “ทุกคนที่มีลิงก์ดูได้” และชื่อแผ่นเป็น “' + CONFIG.SHEET_NAME + '”';
+    const box = $('loadMsg'); box.hidden = false; box.className = 'msg err';
+    if (cached && cached.raw) {
+      cached.raw.forEach((r) => { r.s = r.s ? new Date(r.s) : null; r.e = r.e ? new Date(r.e) : null; });
+      box.textContent = why + ' จึงแสดงข้อมูลที่บันทึกไว้ล่าสุดแทน กด “โหลดข้อมูลใหม่” เพื่อลองอีกครั้ง';
+      apply(cached.raw, new Date(cached.at), true);
+    } else {
+      box.textContent = why + ' แล้วกด “โหลดข้อมูลใหม่”';
+      setStatus('err', 'โหลดข้อมูลไม่สำเร็จ');
+    }
+  }
+}
+buildMap();
+$('reload').addEventListener('click', load);
+$('flt').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; STATE.flt = b.dataset.k; STATE.shown = CONFIG.PAGE; renderTable(); });
+$('yr').addEventListener('change', (e) => { STATE.yr = e.target.value; STATE.shown = CONFIG.PAGE; renderTable(); });
+let qt; $('q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { STATE.q = e.target.value; STATE.shown = CONFIG.PAGE; renderTable(); }, 150); });
+$('more').addEventListener('click', () => { STATE.shown += CONFIG.PAGE; renderTable(); });
+$('csvBtn').addEventListener('click', downloadCsv);
+$('printBtn').addEventListener('click', () => window.print());
+load();
+</script>
+</body>
+</html>
