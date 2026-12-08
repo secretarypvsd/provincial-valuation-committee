@@ -56,17 +56,6 @@ function parseDate(cell){
 const txt = (cell) => cell == null ? '' : String(cell.f != null && typeof cell.v !== 'string' ? cell.f : (cell.v != null ? cell.v : '')).trim();
 
 /* ===== โหลดข้อมูล ===== */
-async function fetchSheet(){
-  const url = 'https://docs.google.com/spreadsheets/d/' + CONFIG.SHEET_ID + '/gviz/tq?tqx=out:json&headers=1&sheet=' + encodeURIComponent(CONFIG.SHEET_NAME) + '&_=' + Date.now();
-  const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error('http ' + res.status);
-  const text = await res.text();
-  const a = text.indexOf('{'), b = text.lastIndexOf('}');
-  if (a < 0 || b < 0) throw new Error('format');
-  const json = JSON.parse(text.slice(a, b + 1));
-  if (json.status === 'error') throw new Error('sheet');
-  return json.table;
-}
 function tableToRows(table){
   let labels = table.cols.map((c) => (c.label || '').trim());
   let rows = table.rows.map((r) => r.c || []);
@@ -214,7 +203,8 @@ function renderTop(){
     return '<div class="annrow"><div class="ann"><span class="d">' + thd(a.s) + '</span><span class="chip" style="background:' + (live ? '#DDF0E6' : '#E6E6E6') + ';color:' + (live ? '#14573A' : '#4A4A4A') + '">' + (live ? 'มีผลบังคับใช้' : 'ครบวาระ') + '</span><div class="bar"><i style="width:' + (a.act ? Math.max(3, Math.round(a.act / aMax * 100)) : 0) + '%;background:#0B2A4A"></i></div><span class="n"><strong>' + a.act + '</strong> ราย</span></div><div class="docline">' + docLine + '</div></div>';
   }).join('');
 };
-const API_ENDPOINT=''; // Configure only after deploying the authenticated backend.let DATA=[],VIEW=[],picked='';const $=x=>document.getElementById(x),TODAY=new Date();TODAY.setHours(0,0,0,0);
+const API_ENDPOINT='';
+let DATA=[],VIEW=[],picked='';const $=x=>document.getElementById(x),TODAY=new Date();TODAY.setHours(0,0,0,0);
 function csv(s){let a=[],r=[],v='',q=false;for(let i=0;i<s.length;i++){let c=s[i],n=s[i+1];if(c==='"'&&q&&n==='"'){v+='"';i++;continue}if(c==='"'){q=!q;continue}if(c===','&&!q){r.push(v);v='';continue}if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&n==='\n')i++;r.push(v);if(r.some(x=>x))a.push(r);r=[];v='';continue}v+=c}if(v||r.length){r.push(v);a.push(r)}return a}
 function dt(v){if(!v)return '';let m=String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m){let y=+m[3];if(y>2400)y-=543;return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}m=String(v).match(/(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return ((+m[1]>2400?+m[1]-543:+m[1])+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'));return ''}
 function date(s){return s?s.split('-').reverse().join('/'):'—'}function status(r){if(!r.expires)return 'ไม่ระบุวัน';let d=Math.ceil((new Date(r.expires)-TODAY)/86400000);return d<0?'ครบวาระแล้ว':d<=365?'ใกล้ครบวาระ':'ปกติ'}
