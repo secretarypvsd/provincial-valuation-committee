@@ -5,12 +5,25 @@ const { google } = require('googleapis');
 
 const app = express();
 app.disable('x-powered-by');
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGIN && origin !== ALLOWED_ORIGIN) return res.status(403).end();
+  if (origin && ALLOWED_ORIGIN && origin === ALLOWED_ORIGIN) {
+    res.set('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+    res.set('Vary', 'Origin');
+    res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  }
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  next();
+});
 app.use(express.json({ limit: '32kb' }));
 
 const PORT = process.env.PORT || 8080;
 const CLIENT_ID = process.env.GOOGLE_OAUTH_CLIENT_ID;
 const SHEET_ID = process.env.SPREADSHEET_ID;
 const SHEET_RANGE = process.env.SHEET_RANGE || "'ผู้ทรงคุณวุฒิ'!A:G";
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '';
 const ALLOWLIST = new Set((process.env.ALLOWED_EMAILS || 'secretarypvsd@gmail.com')
   .split(',').map(x => x.trim().toLowerCase()).filter(Boolean));
 const authClient = new OAuth2Client(CLIENT_ID);
