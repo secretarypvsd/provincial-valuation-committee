@@ -23,3 +23,13 @@ This service is designed for Cloud Run. It does not expose the spreadsheet publi
 ## Endpoints
 - `GET /health`: health check only; no private data.
 - `GET /api/committee`: requires `Authorization: Bearer <Google ID token>`; returns read-only normalized records.
+
+## Frontend configuration
+Edit `auth-config.js` on the deployment branch and set:
+- `googleClientId`: the Web OAuth client ID (not a client secret).
+- `apiBaseUrl`: the deployed Cloud Run service URL.
+
+These values are public browser configuration. Never add OAuth client secrets, service-account JSON, private keys, ID tokens, or other credentials to the repository.
+
+## CORS
+Set `ALLOWED_ORIGIN` to the exact GitHub Pages origin (no path and no trailing slash), for example `https://secretarypvsd.github.io`. CORS is an additional browser restriction, not a replacement for token verification and the email allowlist.
