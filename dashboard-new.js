@@ -203,12 +203,36 @@ function renderTop(){
     return '<div class="annrow"><div class="ann"><span class="d">' + thd(a.s) + '</span><span class="chip" style="background:' + (live ? '#DDF0E6' : '#E6E6E6') + ';color:' + (live ? '#14573A' : '#4A4A4A') + '">' + (live ? 'มีผลบังคับใช้' : 'ครบวาระ') + '</span><div class="bar"><i style="width:' + (a.act ? Math.max(3, Math.round(a.act / aMax * 100)) : 0) + '%;background:#0B2A4A"></i></div><span class="n"><strong>' + a.act + '</strong> ราย</span></div><div class="docline">' + docLine + '</div></div>';
   }).join('');
 };
-const API_ENDPOINT='';
-let DATA=[],VIEW=[],picked='';const $=x=>document.getElementById(x),TODAY=new Date();TODAY.setHours(0,0,0,0);
+const API_ENDPOINT=(window.PVSD_AUTH&&window.PVSD_AUTH.apiBaseUrl)||'';
+let ID_TOKEN='',DATA=[],VIEW=[],picked='';const $=x=>document.getElementById(x),TODAY=new Date();TODAY.setHours(0,0,0,0);
 function csv(s){let a=[],r=[],v='',q=false;for(let i=0;i<s.length;i++){let c=s[i],n=s[i+1];if(c==='"'&&q&&n==='"'){v+='"';i++;continue}if(c==='"'){q=!q;continue}if(c===','&&!q){r.push(v);v='';continue}if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&n==='\n')i++;r.push(v);if(r.some(x=>x))a.push(r);r=[];v='';continue}v+=c}if(v||r.length){r.push(v);a.push(r)}return a}
 function dt(v){if(!v)return '';let m=String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m){let y=+m[3];if(y>2400)y-=543;return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}m=String(v).match(/(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return ((+m[1]>2400?+m[1]-543:+m[1])+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'));return ''}
 function date(s){return s?s.split('-').reverse().join('/'):'—'}function status(r){if(!r.expires)return 'ไม่ระบุวัน';let d=Math.ceil((new Date(r.expires)-TODAY)/86400000);return d<0?'ครบวาระแล้ว':d<=365?'ใกล้ครบวาระ':'ปกติ'}
-async function load(){DATA=[];VIEW=[];$('sourceStatus').textContent='ระบบยังไม่เปิดให้เข้าถึงข้อมูล';$('sourceStatus').className='expired';$('updated').textContent='—';$('kpis').innerHTML='';$('rows').innerHTML='';$('count').textContent='ข้อมูลจะแสดงหลังติดตั้งระบบยืนยันตัวตน';$('alerts').textContent='ต้องลงทะเบียนบัญชี Google ที่ได้รับอนุญาตก่อน';$('months').innerHTML='';$('monthDetail').textContent='';$('sourceStatus').setAttribute('title','ปิดการอ่านข้อมูลไว้จนกว่าจะเชื่อมต่อ Backend ที่ตรวจสอบสิทธิ์แล้ว');}
+async function load(){
+  DATA=[];VIEW=[];
+  if(!ID_TOKEN){$('sourceStatus').textContent='ยังไม่ได้เข้าสู่ระบบ';$('sourceStatus').className='expired';$('authMessage').textContent='เข้าสู่ระบบด้วยบัญชี Google ที่ได้รับอนุญาตเพื่อดูข้อมูล';clearPrivateView();return;}
+  if(!API_ENDPOINT){$('sourceStatus').textContent='รอตั้งค่า Backend';$('sourceStatus').className='expired';$('authMessage').textContent='ระบบยืนยันตัวตนยังอยู่ระหว่างติดตั้ง';clearPrivateView();return;}
+  $('sourceStatus').textContent='กำลังตรวจสอบสิทธิ์และโหลดข้อมูล';$('sourceStatus').className='';
+  try{
+    const res=await fetch(API_ENDPOINT.replace(/\/$/,'')+'/api/committee',{headers:{Authorization:'Bearer '+ID_TOKEN},cache:'no-store'});
+    const body=await res.json();
+    if(!res.ok)throw new Error(body.error||'ไม่สามารถโหลดข้อมูลได้');
+    DATA=Array.isArray(body.records)?body.records:[];
+    $('sourceStatus').textContent='ข้อมูลสดจาก Google Sheets';$('sourceStatus').className='ok';
+    $('authMessage').textContent='เข้าสู่ระบบแล้ว · '+(body.requestedBy||'บัญชีที่ได้รับอนุญาต');
+    $('signOut').hidden=false;
+    $('updated').textContent=new Date().toLocaleString('th-TH');
+    fill();render();
+  }catch(err){
+    console.error(err);ID_TOKEN='';
+    $('sourceStatus').textContent='ไม่สามารถเข้าถึงข้อมูล';$('sourceStatus').className='expired';
+    $('authMessage').textContent=err.message+' · โปรดตรวจสอบสิทธิ์หรือลงชื่อเข้าใช้ใหม่';
+    clearPrivateView();
+  }
+}
+function clearPrivateView(){
+  DATA=[];VIEW=[];$('updated').textContent='—';$('kpis').innerHTML='';$('rows').innerHTML='';$('count').textContent='ไม่มีข้อมูลแสดง';$('alerts').textContent='';$('months').innerHTML='';$('monthDetail').textContent='';$('map').innerHTML='';$('signOut').hidden=!ID_TOKEN;
+}
 function fill(){[['province',[...new Set(DATA.map(r=>r.province))].sort((a,b)=>a.localeCompare(b,'th'))],['expertise',[...new Set(DATA.map(r=>r.expertise))].sort()],['year',[...new Set(DATA.map(r=>r.appointed?.slice(0,4)).filter(Boolean))].sort((a,b)=>b-a)]].forEach(([id,arr])=>{$(id).innerHTML='<option value="">'+(id==='province'?'ทุกจังหวัด':id==='expertise'?'ทุกสาขา':'ทุกปี')+'</option>'+arr.map(x=>'<option value="'+x+'">'+(id==='year'?'พ.ศ. '+(+x+543):x)+'</option>').join('')})}
 function render(){let q=$('q').value.trim().toLowerCase(),p=$('province').value,e=$('expertise').value,y=$('year').value,s=$('status').value;VIEW=DATA.filter(r=>(!q||r.name.toLowerCase().includes(q)||r.province.toLowerCase().includes(q))&&(!p||r.province===p)&&(!e||r.expertise===e)&&(!y||r.appointed?.startsWith(y))&&(!s||status(r)===s)&&(!picked||r.province===picked));kpis();map();timeline();alerts();table()}
 function kpis(){let a=[['กรรมการทั้งหมด',VIEW.length],['สถานะปกติ',VIEW.filter(r=>status(r)==='ปกติ').length],['ใกล้ครบวาระ',VIEW.filter(r=>status(r)==='ใกล้ครบวาระ').length],['ครบวาระแล้ว',VIEW.filter(r=>status(r)==='ครบวาระแล้ว').length]];$('kpis').innerHTML=a.map(x=>'<div class="kpi"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>').join('')}
@@ -217,4 +241,13 @@ function timeline(){let m=Array.from({length:12},(_,i)=>new Date(TODAY.getFullYe
 function alerts(){let a=VIEW.filter(r=>['ใกล้ครบวาระ','ครบวาระแล้ว'].includes(status(r))).sort((x,y)=>x.expires.localeCompare(y.expires));$('alerts').innerHTML=a.slice(0,15).map(r=>'<div class="alert '+(status(r)==='ครบวาระแล้ว'?'expired':'')+'"><b>'+r.name+'</b> · '+r.province+'<br>'+status(r)+' · '+date(r.expires)+'</div>').join('')||'ไม่มีรายการที่ต้องติดตาม'}
 function table(){$('count').textContent='แสดง '+VIEW.length+' จาก '+DATA.length+' ราย';$('rows').innerHTML=VIEW.map(r=>'<tr><td>'+r.province+'</td><td><b>'+r.name+'</b></td><td>'+r.qualification+'</td><td>'+r.expertise+'</td><td>'+date(r.appointed)+'</td><td>'+date(r.expires)+'</td><td>'+status(r)+'</td></tr>').join('')}
 function exportCSV(){let a=[['จังหวัด','ชื่อ','คุณสมบัติ','สาขา','แต่งตั้ง','ครบวาระ','สถานะ'],...VIEW.map(r=>[r.province,r.name,r.qualification,r.expertise,date(r.appointed),date(r.expires),status(r)])],s='\ufeff'+a.map(r=>r.map(x=>'"'+String(x||'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'})),el=document.createElement('a');el.href=u;el.download='committee.csv';el.click();URL.revokeObjectURL(u)}
-['q','province','expertise','year','status'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',render));$('clear').onclick=()=>{['q','province','expertise','year','status'].forEach(id=>$(id).value='');picked='';render()};$('reload').onclick=load;$('csv').onclick=exportCSV;load();
+['q','province','expertise','year','status'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',render));$('clear').onclick=()=>{['q','province','expertise','year','status'].forEach(id=>$(id).value='');picked='';render()};$('reload').onclick=load;$('csv').onclick=exportCSV;
+$('signOut').onclick=()=>{ID_TOKEN='';DATA=[];VIEW=[];if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect();$('signOut').hidden=true;clearPrivateView();$('authMessage').textContent='ออกจากระบบแล้ว';$('sourceStatus').textContent='ยังไม่ได้เข้าสู่ระบบ';};
+function initGoogleSignIn(){
+ const cfg=window.PVSD_AUTH||{};
+ if(!cfg.googleClientId){$('authMessage').textContent='รอตั้งค่า Google OAuth Client ID และ Backend URL ก่อนเปิดใช้งาน';return;}
+ if(!window.google||!google.accounts||!google.accounts.id){setTimeout(initGoogleSignIn,300);return;}
+ google.accounts.id.initialize({client_id:cfg.googleClientId,callback:(response)=>{ID_TOKEN=response.credential;load();}});
+ google.accounts.id.renderButton($('googleSignIn'),{theme:'outline',size:'large',shape:'rectangular',text:'signin_with',locale:'th'});
+}
+initGoogleSignIn();clearPrivateView();
