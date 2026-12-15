@@ -214,7 +214,7 @@ async function load(){
   if(!API_ENDPOINT){$('sourceStatus').textContent='รอตั้งค่า Backend';$('sourceStatus').className='expired';$('authMessage').textContent='ระบบยืนยันตัวตนยังอยู่ระหว่างติดตั้ง';clearPrivateView();return;}
   $('sourceStatus').textContent='กำลังตรวจสอบสิทธิ์และโหลดข้อมูล';$('sourceStatus').className='';
   try{
-    const res=await fetch(API_ENDPOINT.replace(/\/$/,'')+'/api/committee',{headers:{Authorization:'Bearer '+ID_TOKEN},cache:'no-store'});
+  const res=await fetch(API_ENDPOINT.replace(/\/$/,'')+'/api/committee',{method:'POST',headers:{Authorization:'Bearer '+ID_TOKEN},cache:'no-store'});
     const body=await res.json();
     if(!res.ok)throw new Error(body.error||'ไม่สามารถโหลดข้อมูลได้');
     DATA=Array.isArray(body.records)?body.records:[];
